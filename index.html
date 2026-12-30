@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DESTATED — официальный каталог</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="container header-inner">
+    <a href="index.html" class="logo"><img src="images/logo.png" alt="DESTATED"></a>
+    <nav>
+      <a href="index.html">Каталог</a>
+      <a href="about.html">О бренде</a>
+      <a href="privacy.html">Политика</a>
+    </nav>
+    <button id="cartBtn">Корзина <span id="cartCount">0</span></button>
+  </div>
+</header>
+
+<section class="banner">
+  <div class="container">
+    <h1>DESTATED — официальный каталог</h1>
+  </div>
+</section>
+
+<main class="container">
+  <div class="controls">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Поиск">
+      <button id="searchBtn">🔍</button>
+    </div>
+    <select id="sortSelect">
+      <option value="default">По умолчанию</option>
+      <option value="priceAsc">Цена ↑</option>
+      <option value="priceDesc">Цена ↓</option>
+    </select>
+  </div>
+
+  <div class="filters">
+    <div class="filter-dropdown">
+      <button class="filter-btn" data-target="collections">Коллекции ▾</button>
+      <div class="filter-menu" id="collectionsMenu"></div>
+    </div>
+    <div class="filter-dropdown">
+      <button class="filter-btn" data-target="categories">Раздел ▾</button>
+      <div class="filter-menu" id="categoriesMenu"></div>
+    </div>
+  </div>
+
+  <div id="productGrid" class="product-grid"></div>
+</main>
+
+<!-- Модальное окно товара -->
+<div id="productModal" class="modal hidden">
+  <div class="modal-content">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Корзина -->
+<div id="cartModal" class="modal hidden">
+  <div class="modal-content cart-content">
+    <button class="modal-close" id="cartClose">✕</button>
+    <h2>Корзина</h2>
+    <div id="cartItems"></div>
+    <div id="cartTotal" class="cart-total"></div>
+    <button id="checkoutBtn" class="btn-primary">Оформить заказ</button>
+  </div>
+</div>
+
+<!-- Форма заказа -->
+<div id="checkoutModal" class="modal hidden">
+  <div class="modal-content">
+    <button class="modal-close" id="checkoutClose">✕</button>
+    <h2>Оформление заказа</h2>
+    <form id="orderForm">
+      <input type="text" id="fio" placeholder="ФИО" required>
+      <input type="tel" id="phone" placeholder="Телефон" required>
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="text" id="telegram" placeholder="Telegram (@username)" required>
+      <input type="text" id="city" placeholder="Город" required>
+      <input type="text" id="pvz" placeholder="Пункт СДЭК (адрес ПВЗ)" required>
+      <textarea id="comment" placeholder="Комментарий"></textarea>
+
+      <div class="payment-block">
+        <p><strong>Оплата товара:</strong> перевод на карту</p>
+        <p class="card-number" id="cardNumber"></p>
+        <button type="button" id="copyCardBtn" class="btn-secondary">Скопировать номер карты</button>
+        <p class="payment-note">После перевода загрузите чек (JPG/PNG/PDF до 30 МБ). Без чека заказ не создаётся.</p>
+        <input type="file" id="receiptInput" accept="image/*,.pdf" required>
+      </div>
+
+      <button type="submit" id="submitOrderBtn" class="btn-primary" disabled>Оформить заказ</button>
+    </form>
+  </div>
+</div>
+
+<!-- Экран успеха -->
+<div id="successModal" class="modal hidden">
+  <div class="modal-content">
+    <h2>Спасибо за покупку!</h2>
+    <p id="successText"></p>
+    <button id="successClose" class="btn-primary">Закрыть</button>
+  </div>
+</div>
+
+<footer>
+  <div class="container footer-inner">
+    <p>Тех. поддержка: <a href="https://t.me/its_loony" target="_blank">@its_loony</a></p>
+    <p>Почта: <a href="mailto:destated.shop@gmail.com">destated.shop@gmail.com</a></p>
+  </div>
+</footer>
+
+<script src="products.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
