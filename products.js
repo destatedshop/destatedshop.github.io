@@ -14,13 +14,6 @@ const SITE_CONFIG = {
   emailjsPublicKey: "ВСТАВЬТЕ_PUBLIC_KEY"
 };
 
-// ===== ПРОМОКОДЫ =====
-// discount: 10 = 10%, fixed: 500 = 500 руб.
-const PROMOCODES = {
-  "DESTATED10": { discount: 10, type: "percent" },
-  "SALE500": { fixed: 500, type: "fixed" }
-};
-
 const PRODUCTS = [
   {
     id: 1,
