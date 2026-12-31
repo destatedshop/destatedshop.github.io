@@ -1,5 +1,5 @@
 let cart = JSON.parse(localStorage.getItem("destated_cart") || "[]");
-let isSubmitting = false; // защита от повторной отправки
+let isSubmitting = false;
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
@@ -32,6 +32,21 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
   document.addEventListener("click", () => $$(".filter-menu").forEach(m => m.classList.remove("open")));
+
+  // Глитч при прокрутке
+  let scrollTimeout;
+  window.addEventListener("scroll", () => {
+    clearTimeout(scrollTimeout);
+    scrollTimeout = setTimeout(() => {
+      $$(".product-card, .review-card, .section-title").forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+          el.classList.add("glitch-scroll");
+          setTimeout(() => el.classList.remove("glitch-scroll"), 220);
+        }
+      });
+    }, 60);
+  });
 });
 
 function renderFilters() {
@@ -90,16 +105,28 @@ function colorClass(color) {
 function openProductModal(id) {
   const p = PRODUCTS.find(x => x.id === id);
   if (!p) return;
+
+  const colorSwatches = p.colors.length ? `
+    <div class="color-picker">
+      <p><strong>Цвет:</strong></p>
+      <div class="color-options">
+        ${p.colors.map((c, i) => `
+          <button type="button" class="color-option ${i === 0 ? "active" : ""}" data-color="${c}" title="${c}">
+            <span class="swatch ${colorClass(c)}"></span>
+          </button>
+        `).join("")}
+      </div>
+      <p class="selected-color" id="selectedColorLabel">Выбран: ${p.colors[0]}</p>
+    </div>
+  ` : "";
+
   $("#modalBody").innerHTML = `
     <img src="${p.image}" alt="${p.name}" style="width:100%;border-radius:6px;margin-bottom:12px;">
     <h2>${p.name}</h2>
     <p style="font-size:20px;font-weight:bold;margin:8px 0;">${p.price} ${SITE_CONFIG.currency}</p>
     <p>${p.description}</p>
     ${p.measurements ? `<p><strong>Замеры:</strong> ${p.measurements}</p>` : ""}
-    ${p.colors.length ? `
-      <p style="margin-top:8px;"><strong>Цвет:</strong></p>
-      <select id="modalColor">${p.colors.map(c => `<option value="${c}">${c}</option>`).join("")}</select>
-    ` : ""}
+    ${colorSwatches}
     ${p.sizes.length ? `
       <p style="margin-top:8px;"><strong>Размер:</strong></p>
       <select id="modalSize">${p.sizes.map(s => `<option value="${s}">${s}</option>`).join("")}</select>
@@ -108,6 +135,18 @@ function openProductModal(id) {
     <button class="btn-primary" id="addToCartBtn" style="margin-top:12px;">В корзину</button>
   `;
   $("#productModal").classList.remove("hidden");
+
+  let selectedColor = p.colors.length ? p.colors[0] : "";
+  if (p.colors.length) {
+    $$(".color-option").forEach(btn => {
+      btn.addEventListener("click", () => {
+        $$(".color-option").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedColor = btn.dataset.color;
+        $("#selectedColorLabel").textContent = `Выбран: ${selectedColor}`;
+      });
+    });
+  }
 
   if (p.sizes.length) {
     const sizeSelect = $("#modalSize");
@@ -121,9 +160,8 @@ function openProductModal(id) {
   }
 
   $("#addToCartBtn").addEventListener("click", () => {
-    const color = p.colors.length ? $("#modalColor").value : "";
     const size = p.sizes.length ? $("#modalSize").value : "";
-    addToCart(p.id, color, size);
+    addToCart(p.id, selectedColor, size);
     $("#productModal").classList.add("hidden");
   });
 }
@@ -157,11 +195,12 @@ function openCart() {
       const opts = [item.color, item.size].filter(Boolean).join(", ");
       return `
         <div class="cart-item">
-          <div>
+          <img class="cart-thumb" src="${p.image}" alt="${p.name}">
+          <div class="cart-item-info">
             <div>${p.name} ${opts ? `(${opts})` : ""}</div>
             <div>${p.price} ${SITE_CONFIG.currency} × ${item.qty}</div>
           </div>
-          <button data-idx="${idx}" class="remove-item">✕</button>
+          <button data-idx="${idx}" class="cart-item-remove remove-item">✕</button>
         </div>`;
     }).join("");
     $$(".remove-item").forEach(btn => {
@@ -199,10 +238,19 @@ function copyCard() {
   });
 }
 
+function showToast(message) {
+  const toast = $("#toast");
+  toast.textContent = message;
+  toast.classList.remove("hidden");
+  toast.classList.add("show");
+  setTimeout(() => {
+    toast.classList.remove("show");
+    setTimeout(() => toast.classList.add("hidden"), 300);
+  }, 3500);
+}
+
 async function submitOrder(e) {
   e.preventDefault();
-
-  // ЗАЩИТА ОТ СПАМА: если уже отправляется — выходим
   if (isSubmitting) return;
 
   const file = $("#receiptInput").files[0];
@@ -216,7 +264,6 @@ async function submitOrder(e) {
   const pvz = $("#pvz").value.trim();
   const comment = $("#comment").value.trim();
 
-  // Проверка обязательных полей (на случай, если браузер пропустил)
   if (!fio || !phone || !email || !telegram || !city || !pvz) {
     alert("Пожалуйста, заполните все обязательные поля.");
     return;
@@ -293,22 +340,15 @@ ${SITE_CONFIG.cardNumber}
 Почта: ${SITE_CONFIG.supportEmail}
 ════════════════════════════════════════`;
 
-  // Блокируем повторную отправку
   isSubmitting = true;
   $("#submitOrderBtn").disabled = true;
   $("#submitOrderBtn").textContent = "Отправка...";
 
   try {
-    // 1. Текст заказа в Telegram
     await sendTelegram(orderText);
-
-    // 2. Чек файлом в Telegram
     await sendTelegramFile(file, `Чек перевода по заказу #${orderId}`);
-
-    // 3. Готовый текстовый чек в Telegram (для копипаста)
     await sendTelegram(receiptText);
 
-    // 4. Письмо покупателю через EmailJS
     if (window.emailjs && SITE_CONFIG.emailjsServiceId && !SITE_CONFIG.emailjsServiceId.includes("ВСТАВЬТЕ")) {
       await emailjs.send(SITE_CONFIG.emailjsServiceId, SITE_CONFIG.emailjsTemplateId, {
         to_email: email,
@@ -321,14 +361,13 @@ ${SITE_CONFIG.cardNumber}
       }, SITE_CONFIG.emailjsPublicKey);
     }
 
-    // Очистка корзины и формы
     cart = [];
     saveCart();
     updateCartCount();
     $("#orderForm").reset();
-    validateForm();
     $("#checkoutModal").classList.add("hidden");
 
+    showToast(`Спасибо за покупку! Заказ #${orderId} оформлен.`);
     $("#successText").textContent = `Заказ #${orderId} успешно оформлен. Чек отправлен на почту ${email}.`;
     $("#successModal").classList.remove("hidden");
   } catch (err) {
