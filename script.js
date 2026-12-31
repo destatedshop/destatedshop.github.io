@@ -7,7 +7,6 @@ const $$ = (sel) => document.querySelectorAll(sel);
 document.addEventListener("DOMContentLoaded", () => {
   if (window.emailjs) emailjs.init(SITE_CONFIG.emailjsPublicKey);
 
-  // Только на главной
   if ($("#productGrid")) {
     renderFilters();
     renderProducts();
@@ -36,7 +35,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     document.addEventListener("click", () => $$(".filter-menu").forEach(m => m.classList.remove("open")));
 
-    // Глитч при прокрутке
     let scrollTimeout;
     window.addEventListener("scroll", () => {
       clearTimeout(scrollTimeout);
@@ -51,7 +49,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }, 60);
     });
 
-    // Скример при достижении низа
     let screamerShown = false;
     window.addEventListener("scroll", () => {
       if (screamerShown) return;
@@ -68,7 +65,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Удар по логотипу
   const logo = $("#logoLink");
   if (logo) {
     logo.addEventListener("click", (e) => {
@@ -431,7 +427,6 @@ ${SITE_CONFIG.cardNumber}
     updateCartCount();
     $("#orderForm").reset();
     $("#checkoutModal").classList.add("hidden");
-    $("#checkoutModal").style.display = "none";
 
     showToast(`Спасибо за покупку! Заказ #${orderId} оформлен.`);
     $("#successText").textContent = `Заказ #${orderId} успешно оформлен. Чек отправлен на почту ${email}.`;
