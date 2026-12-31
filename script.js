@@ -1,8 +1,6 @@
 let cart = JSON.parse(localStorage.getItem("destated_cart") || "[]");
 let orders = JSON.parse(localStorage.getItem("destated_orders") || "[]");
 let isSubmitting = false;
-let appliedPromo = null;
-let promoDiscount = 0;
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
@@ -27,13 +25,11 @@ document.addEventListener("DOMContentLoaded", () => {
     $("#copyCardBtn").addEventListener("click", copyCard);
     $("#receiptInput").addEventListener("change", validateForm);
     $("#orderForm").addEventListener("submit", submitOrder);
-    $("#applyPromoBtn").addEventListener("click", applyPromo);
 
     $("#ordersLink").addEventListener("click", (e) => { e.preventDefault(); openOrders(); });
     $("#ordersClose").addEventListener("click", () => $("#ordersModal").classList.add("hidden"));
     $("#clearOrdersBtn").addEventListener("click", clearOrders);
 
-    // Лайтбокс
     const lb = $("#lightbox");
     if (lb) lb.addEventListener("click", () => lb.classList.add("hidden"));
 
@@ -207,7 +203,6 @@ function openProductModal(id) {
   `;
   $("#productModal").classList.remove("hidden");
 
-  // Лайтбокс для фото
   $$(".modal-main-img, .gallery-thumb").forEach(img => {
     img.style.cursor = "zoom-in";
     img.addEventListener("click", () => {
@@ -342,23 +337,6 @@ function copyCard() {
   navigator.clipboard.writeText(SITE_CONFIG.cardNumber).then(() => alert("Номер карты скопирован"));
 }
 
-function applyPromo() {
-  const code = $("#promoInput").value.trim().toUpperCase();
-  const status = $("#promoStatus");
-  if (!code) { status.textContent = ""; appliedPromo = null; promoDiscount = 0; return; }
-  if (PROMOCODES[code]) {
-    appliedPromo = code;
-    promoDiscount = PROMOCODES[code];
-    status.classList.remove("error");
-    status.textContent = `Промокод применён: ${code}`;
-  } else {
-    appliedPromo = null;
-    promoDiscount = 0;
-    status.classList.add("error");
-    status.textContent = "Промокод не найден";
-  }
-}
-
 function showToast(message) {
   const toast = $("#toast");
   toast.textContent = message;
@@ -426,15 +404,10 @@ async function submitOrder(e) {
     return `${i+1}. ${p.name}${optsStr} × ${item.qty} = ${p.price * item.qty} руб.`;
   }).join("\n");
 
-  let total = cart.reduce((s, i) => {
+  const total = cart.reduce((s, i) => {
     const p = PRODUCTS.find(x => x.id === i.id);
     return s + p.price * i.qty;
   }, 0);
-
-  if (promoDiscount) {
-    if (promoDiscount.type === "percent") total = Math.round(total * (1 - promoDiscount.discount / 100));
-    if (promoDiscount.type === "fixed") total = Math.max(0, total - promoDiscount.fixed);
-  }
 
   const orderText =
 `Заказ #${orderId} DESTATED
@@ -450,7 +423,6 @@ Telegram: ${telegram}
 ${itemsLines}
 
 Итого: ${total} руб.
-Промокод: ${appliedPromo || "—"}
 Комментарий: ${comment}`;
 
   const receiptText =
@@ -523,8 +495,6 @@ ${SITE_CONFIG.cardNumber}
     saveCart();
     updateCartCount();
     $("#orderForm").reset();
-    appliedPromo = null;
-    promoDiscount = 0;
     $("#checkoutModal").classList.add("hidden");
 
     showToast(`Спасибо за покупку! Заказ #${orderId} оформлен.`);
