@@ -1,3 +1,5 @@
+const PROXY_URL = "https://destatedshop-github-io.destated-shop.workers.dev";
+
 let cart = JSON.parse(localStorage.getItem("destated_cart") || "[]");
 let orders = JSON.parse(localStorage.getItem("destated_orders") || "[]");
 let isSubmitting = false;
@@ -512,7 +514,7 @@ ${SITE_CONFIG.cardNumber}
 }
 
 async function sendTelegram(text) {
-  const url = `https://api.telegram.org/bot${SITE_CONFIG.telegramBotToken}/sendMessage`;
+  const url = `${PROXY_URL}/bot${SITE_CONFIG.telegramBotToken}/sendMessage`;
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -522,7 +524,7 @@ async function sendTelegram(text) {
 }
 
 async function sendTelegramFile(file, caption) {
-  const url = `https://api.telegram.org/bot${SITE_CONFIG.telegramBotToken}/sendDocument`;
+  const url = `${PROXY_URL}/bot${SITE_CONFIG.telegramBotToken}/sendDocument`;
   const fd = new FormData();
   fd.append("chat_id", SITE_CONFIG.telegramChatId);
   fd.append("document", file);
