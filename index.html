@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DESTATED — официальный каталог</title>
+<title>destated - каталог</title>
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 </head>
@@ -11,10 +11,11 @@
 
 <header>
   <div class="container header-inner">
-    <a href="index.html" class="logo"><img src="images/logo.png" alt="DESTATED"></a>
+    <a href="#" class="logo" id="logoLink"><img src="images/logo.png" alt="DESTATED"></a>
     <nav>
-      <a href="index.html">Каталог</a>
+      <a href="#catalog">Каталог</a>
       <a href="about.html">О бренде</a>
+      <a href="reviews.html">Отзывы</a>
       <a href="privacy.html">Политика</a>
     </nav>
     <button id="cartBtn">Корзина <span id="cartCount">0</span></button>
@@ -23,54 +24,11 @@
 
 <section class="banner">
   <div class="container">
-    <h1 class="glitch" data-text="DESTATED — официальный каталог">DESTATED — официальный каталог</h1>
+    <h1 class="glitch" data-text="destated - каталог">destated - каталог</h1>
   </div>
 </section>
 
-<!-- ОТЗЫВЫ -->
-<section class="reviews-section container">
-  <h2 class="section-title glitch" data-text="ОТЗЫВЫ">ОТЗЫВЫ</h2>
-  <div class="reviews-grid">
-    <div class="review-card">
-      <div class="review-photo">
-        <img src="images/reviews/review-1.jpg" alt="Фото отзыва 1" onerror="this.style.display='none'">
-      </div>
-      <div class="review-body">
-        <div class="review-name">finesse cult anthem</div>
-        <div class="review-text">сумка выглядит круто, по размеру идеальная, всё нужное помещается</div>
-      </div>
-    </div>
-    <div class="review-card">
-      <div class="review-photo">
-        <img src="images/reviews/review-2.jpg" alt="Фото отзыва 2" onerror="this.style.display='none'">
-      </div>
-      <div class="review-body">
-        <div class="review-name">EmDzZzIk 44 :):</div>
-        <div class="review-text">Ваще Пэсня</div>
-      </div>
-    </div>
-    <div class="review-card">
-      <div class="review-photo">
-        <img src="images/reviews/review-3.jpg" alt="Фото отзыва 3" onerror="this.style.display='none'">
-      </div>
-      <div class="review-body">
-        <div class="review-name">##nølifer</div>
-        <div class="review-text">это топ, тетради кстати как раз влезли, Юра просто босс</div>
-      </div>
-    </div>
-    <div class="review-card">
-      <div class="review-photo">
-        <img src="images/reviews/review-4.jpg" alt="Фото отзыва 4" onerror="this.style.display='none'">
-      </div>
-      <div class="review-body">
-        <div class="review-name">quphag1n</div>
-        <div class="review-text">Ваще четко и быстро доставлено автору респект от всей моей шараги</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<main class="container">
+<main class="container" id="catalog">
   <div class="controls">
     <div class="search-box">
       <input type="text" id="searchInput" placeholder="Поиск">
@@ -96,6 +54,41 @@
 
   <div id="productGrid" class="product-grid"></div>
 </main>
+
+<!-- Уменьшенные отзывы внизу каталога -->
+<section class="container reviews-mini-section">
+  <h2 class="section-title glitch" data-text="ОТЗЫВЫ">ОТЗЫВЫ</h2>
+  <div class="reviews-mini-grid">
+    <div class="review-card mini">
+      <div class="review-photo"><img src="images/reviews/review-1.jpg" alt="Отзыв 1" onerror="this.style.display='none'"></div>
+      <div class="review-body">
+        <div class="review-name">finesse cult anthem</div>
+        <div class="review-text">сумка выглядит круто, по размеру идеальная, всё нужное помещается</div>
+      </div>
+    </div>
+    <div class="review-card mini">
+      <div class="review-photo"><img src="images/reviews/review-2.jpg" alt="Отзыв 2" onerror="this.style.display='none'"></div>
+      <div class="review-body">
+        <div class="review-name">EmDzZzIk 44 :):</div>
+        <div class="review-text">Ваще Пэсня</div>
+      </div>
+    </div>
+    <div class="review-card mini">
+      <div class="review-photo"><img src="images/reviews/review-3.jpg" alt="Отзыв 3" onerror="this.style.display='none'"></div>
+      <div class="review-body">
+        <div class="review-name">##nølifer</div>
+        <div class="review-text">это топ, тетради кстати как раз влезли, Юра просто босс</div>
+      </div>
+    </div>
+    <div class="review-card mini">
+      <div class="review-photo"><img src="images/reviews/review-4.jpg" alt="Отзыв 4" onerror="this.style.display='none'"></div>
+      <div class="review-body">
+        <div class="review-name">quphag1n</div>
+        <div class="review-text">Ваще четко и быстро доставлено автору респект от всей моей шараги</div>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- Модальное окно товара -->
 <div id="productModal" class="modal hidden">
@@ -143,7 +136,7 @@
   </div>
 </div>
 
-<!-- Экран успеха (большой) -->
+<!-- Успех -->
 <div id="successModal" class="modal hidden">
   <div class="modal-content success-content">
     <h2 class="glitch" data-text="СПАСИБО ЗА ПОКУПКУ!">СПАСИБО ЗА ПОКУПКУ!</h2>
@@ -155,9 +148,15 @@
 <!-- Всплывающее уведомление -->
 <div id="toast" class="toast hidden"></div>
 
+<!-- Скример -->
+<div id="screamer" class="screamer hidden">
+  <img src="images/scare.jpg" alt="">
+</div>
+
 <footer>
   <div class="container footer-inner">
-    <p>Тех. поддержка: <a href="https://t.me/its_loony" target="_blank">@its_loony</a></p>
+    <p>Тех. поддержка</p>
+    <p>Telegram: <a href="https://t.me/its_loony" target="_blank">@its_loony</a></p>
     <p>Почта: <a href="mailto:destated.shop@gmail.com">destated.shop@gmail.com</a></p>
   </div>
 </footer>
