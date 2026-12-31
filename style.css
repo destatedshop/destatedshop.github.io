@@ -20,7 +20,7 @@ header {
   z-index: 100;
 }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.logo img { height: 44px; }
+.logo img { height: 66px; } /* было 44px, теперь в 1.5 раза больше */
 nav { display: flex; gap: 20px; }
 nav a { color: #ccc; font-size: 15px; }
 nav a:hover { color: #fff; }
@@ -262,6 +262,7 @@ footer a { color: #fff; text-decoration: underline; }
 /* ===== МОБИЛЬНАЯ ВЕРСИЯ ===== */
 @media (max-width: 600px) {
   nav { display: none; }
+  .logo img { height: 50px; } /* на мобильных — чуть меньше, но всё равно крупнее */
   .banner { padding: 60px 0; }
   .banner h1 { font-size: 22px; letter-spacing: 2px; }
   .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
