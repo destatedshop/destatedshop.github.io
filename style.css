@@ -9,7 +9,6 @@ body {
   overflow-x: hidden;
 }
 
-/* Шумовой фон */
 body::before {
   content: "";
   position: fixed;
@@ -244,10 +243,6 @@ form textarea { min-height: 80px; resize: vertical; }
 .payment-block { border: 1px solid #333; border-radius: 6px; padding: 12px; background: #111; margin-top: 8px; }
 .card-number { font-size: 20px; font-weight: bold; letter-spacing: 1px; margin: 8px 0; }
 .payment-note { font-size: 13px; color: #aaa; margin-top: 8px; }
-.promo-block { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.promo-block input { flex: 1; min-width: 160px; }
-.promo-status { font-size: 13px; color: #16a34a; width: 100%; }
-.promo-status.error { color: #ff5555; }
 
 /* ===== УСПЕХ ===== */
 .success-content { text-align: center; }
