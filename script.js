@@ -6,47 +6,82 @@ const $$ = (sel) => document.querySelectorAll(sel);
 
 document.addEventListener("DOMContentLoaded", () => {
   if (window.emailjs) emailjs.init(SITE_CONFIG.emailjsPublicKey);
-  renderFilters();
-  renderProducts();
-  updateCartCount();
-  $("#cardNumber").textContent = SITE_CONFIG.cardNumber;
 
-  $("#searchInput").addEventListener("input", renderProducts);
-  $("#sortSelect").addEventListener("change", renderProducts);
-  $("#cartBtn").addEventListener("click", openCart);
-  $("#cartClose").addEventListener("click", () => $("#cartModal").classList.add("hidden"));
-  $("#checkoutClose").addEventListener("click", () => $("#checkoutModal").classList.add("hidden"));
-  $("#modalClose").addEventListener("click", () => $("#productModal").classList.add("hidden"));
-  $("#successClose").addEventListener("click", () => $("#successModal").classList.add("hidden"));
-  $("#checkoutBtn").addEventListener("click", openCheckout);
-  $("#copyCardBtn").addEventListener("click", copyCard);
-  $("#receiptInput").addEventListener("change", validateForm);
-  $("#orderForm").addEventListener("submit", submitOrder);
+  // Только на главной
+  if ($("#productGrid")) {
+    renderFilters();
+    renderProducts();
+    updateCartCount();
+    $("#cardNumber").textContent = SITE_CONFIG.cardNumber;
 
-  $$(".filter-btn").forEach(btn => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const menu = document.getElementById(btn.dataset.target + "Menu");
-      $$(".filter-menu").forEach(m => m !== menu && m.classList.remove("open"));
-      menu.classList.toggle("open");
-    });
-  });
-  document.addEventListener("click", () => $$(".filter-menu").forEach(m => m.classList.remove("open")));
+    $("#searchInput").addEventListener("input", renderProducts);
+    $("#sortSelect").addEventListener("change", renderProducts);
+    $("#cartBtn").addEventListener("click", openCart);
+    $("#cartClose").addEventListener("click", () => $("#cartModal").classList.add("hidden"));
+    $("#checkoutClose").addEventListener("click", () => $("#checkoutModal").classList.add("hidden"));
+    $("#modalClose").addEventListener("click", () => $("#productModal").classList.add("hidden"));
+    $("#successClose").addEventListener("click", () => $("#successModal").classList.add("hidden"));
+    $("#checkoutBtn").addEventListener("click", openCheckout);
+    $("#copyCardBtn").addEventListener("click", copyCard);
+    $("#receiptInput").addEventListener("change", validateForm);
+    $("#orderForm").addEventListener("submit", submitOrder);
 
-  // Глитч при прокрутке
-  let scrollTimeout;
-  window.addEventListener("scroll", () => {
-    clearTimeout(scrollTimeout);
-    scrollTimeout = setTimeout(() => {
-      $$(".product-card, .review-card, .section-title").forEach(el => {
-        const rect = el.getBoundingClientRect();
-        if (rect.top < window.innerHeight && rect.bottom > 0) {
-          el.classList.add("glitch-scroll");
-          setTimeout(() => el.classList.remove("glitch-scroll"), 220);
-        }
+    $$(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const menu = document.getElementById(btn.dataset.target + "Menu");
+        $$(".filter-menu").forEach(m => m !== menu && m.classList.remove("open"));
+        menu.classList.toggle("open");
       });
-    }, 60);
-  });
+    });
+    document.addEventListener("click", () => $$(".filter-menu").forEach(m => m.classList.remove("open")));
+
+    // Глитч при прокрутке
+    let scrollTimeout;
+    window.addEventListener("scroll", () => {
+      clearTimeout(scrollTimeout);
+      scrollTimeout = setTimeout(() => {
+        $$(".product-card, .review-card, .section-title").forEach(el => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight && rect.bottom > 0) {
+            el.classList.add("glitch-scroll");
+            setTimeout(() => el.classList.remove("glitch-scroll"), 240);
+          }
+        });
+      }, 60);
+    });
+
+    // Скример при достижении низа
+    let screamerShown = false;
+    window.addEventListener("scroll", () => {
+      if (screamerShown) return;
+      if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 20) {
+        screamerShown = true;
+        const sc = $("#screamer");
+        sc.classList.remove("hidden");
+        sc.classList.add("show");
+        setTimeout(() => {
+          sc.classList.remove("show");
+          setTimeout(() => sc.classList.add("hidden"), 200);
+        }, 650);
+      }
+    });
+  }
+
+  // Удар по логотипу
+  const logo = $("#logoLink");
+  if (logo) {
+    logo.addEventListener("click", (e) => {
+      e.preventDefault();
+      logo.classList.add("logo-hit");
+      setTimeout(() => logo.classList.remove("logo-hit"), 200);
+      if ($("#catalog")) {
+        $("#catalog").scrollIntoView({ behavior: "smooth" });
+      } else {
+        window.location.href = "index.html";
+      }
+    });
+  }
 });
 
 function renderFilters() {
@@ -77,9 +112,11 @@ function renderProducts() {
   if (sort === "priceAsc") list.sort((a, b) => a.price - b.price);
   if (sort === "priceDesc") list.sort((a, b) => b.price - a.price);
 
-  $("#productGrid").innerHTML = list.map(p => `
+  $("#productGrid").innerHTML = list.map(p => {
+    const firstImg = getProductImages(p)[0] || "images/products/placeholder.svg";
+    return `
     <div class="product-card" data-id="${p.id}">
-      <img src="${p.image}" alt="${p.name}">
+      <img src="${firstImg}" alt="${p.name}">
       <div class="product-info">
         <div class="product-name">${p.name}</div>
         <div class="product-price">${p.price} ${SITE_CONFIG.currency}</div>
@@ -87,12 +124,17 @@ function renderProducts() {
           ${p.colors.map(c => `<span class="swatch ${colorClass(c)}" title="${c}"></span>`).join("")}
         </div>
       </div>
-    </div>
-  `).join("");
+    </div>`;
+  }).join("");
 
   $$(".product-card").forEach(card => {
     card.addEventListener("click", () => openProductModal(+card.dataset.id));
   });
+}
+
+function getProductImages(p) {
+  if (Array.isArray(p.images) && p.images.length) return p.images;
+  return p.image ? [p.image] : [];
 }
 
 function colorClass(color) {
@@ -105,6 +147,16 @@ function colorClass(color) {
 function openProductModal(id) {
   const p = PRODUCTS.find(x => x.id === id);
   if (!p) return;
+
+  const images = getProductImages(p);
+  const galleryHTML = images.length > 1 ? `
+    <div class="product-gallery">
+      <img id="mainProductImage" src="${images[0]}" alt="${p.name}">
+      <div class="gallery-thumbs">
+        ${images.map((src, i) => `<img src="${src}" data-idx="${i}" class="gallery-thumb ${i===0?'active':''}">`).join("")}
+      </div>
+    </div>
+  ` : `<img src="${images[0] || 'images/products/placeholder.svg'}" alt="${p.name}" style="width:100%;border-radius:6px;margin-bottom:12px;">`;
 
   const colorSwatches = p.colors.length ? `
     <div class="color-picker">
@@ -121,7 +173,7 @@ function openProductModal(id) {
   ` : "";
 
   $("#modalBody").innerHTML = `
-    <img src="${p.image}" alt="${p.name}" style="width:100%;border-radius:6px;margin-bottom:12px;">
+    ${galleryHTML}
     <h2>${p.name}</h2>
     <p style="font-size:20px;font-weight:bold;margin:8px 0;">${p.price} ${SITE_CONFIG.currency}</p>
     <p>${p.description}</p>
@@ -135,6 +187,17 @@ function openProductModal(id) {
     <button class="btn-primary" id="addToCartBtn" style="margin-top:12px;">В корзину</button>
   `;
   $("#productModal").classList.remove("hidden");
+
+  if (images.length > 1) {
+    const mainImg = $("#mainProductImage");
+    $$(".gallery-thumb").forEach(t => {
+      t.addEventListener("click", () => {
+        $$(".gallery-thumb").forEach(x => x.classList.remove("active"));
+        t.classList.add("active");
+        mainImg.src = t.src;
+      });
+    });
+  }
 
   let selectedColor = p.colors.length ? p.colors[0] : "";
   if (p.colors.length) {
@@ -174,12 +237,11 @@ function addToCart(id, color, size) {
   updateCartCount();
 }
 
-function saveCart() {
-  localStorage.setItem("destated_cart", JSON.stringify(cart));
-}
+function saveCart() { localStorage.setItem("destated_cart", JSON.stringify(cart)); }
 
 function updateCartCount() {
-  $("#cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
+  const el = $("#cartCount");
+  if (el) el.textContent = cart.reduce((s, i) => s + i.qty, 0);
 }
 
 function openCart() {
@@ -193,9 +255,10 @@ function openCart() {
     container.innerHTML = cart.map((item, idx) => {
       const p = PRODUCTS.find(x => x.id === item.id);
       const opts = [item.color, item.size].filter(Boolean).join(", ");
+      const thumb = getProductImages(p)[0] || "images/products/placeholder.svg";
       return `
         <div class="cart-item">
-          <img class="cart-thumb" src="${p.image}" alt="${p.name}">
+          <img class="cart-thumb" src="${thumb}" alt="${p.name}">
           <div class="cart-item-info">
             <div>${p.name} ${opts ? `(${opts})` : ""}</div>
             <div>${p.price} ${SITE_CONFIG.currency} × ${item.qty}</div>
@@ -233,9 +296,7 @@ function validateForm() {
 }
 
 function copyCard() {
-  navigator.clipboard.writeText(SITE_CONFIG.cardNumber).then(() => {
-    alert("Номер карты скопирован");
-  });
+  navigator.clipboard.writeText(SITE_CONFIG.cardNumber).then(() => alert("Номер карты скопирован"));
 }
 
 function showToast(message) {
@@ -350,15 +411,19 @@ ${SITE_CONFIG.cardNumber}
     await sendTelegram(receiptText);
 
     if (window.emailjs && SITE_CONFIG.emailjsServiceId && !SITE_CONFIG.emailjsServiceId.includes("ВСТАВЬТЕ")) {
-      await emailjs.send(SITE_CONFIG.emailjsServiceId, SITE_CONFIG.emailjsTemplateId, {
-        to_email: email,
-        order_id: orderId,
-        order_date: dateStr,
-        fio, phone, email, telegram, city, pvz,
-        items: itemsLines,
-        total: String(total),
-        comment: comment || "—"
-      }, SITE_CONFIG.emailjsPublicKey);
+      try {
+        await emailjs.send(SITE_CONFIG.emailjsServiceId, SITE_CONFIG.emailjsTemplateId, {
+          to_email: email,
+          order_id: orderId,
+          order_date: dateStr,
+          fio, phone, email, telegram, city, pvz,
+          items: itemsLines,
+          total: String(total),
+          comment: comment || "—"
+        }, SITE_CONFIG.emailjsPublicKey);
+      } catch (mailErr) {
+        console.warn("EmailJS error (не критично):", mailErr);
+      }
     }
 
     cart = [];
@@ -366,6 +431,7 @@ ${SITE_CONFIG.cardNumber}
     updateCartCount();
     $("#orderForm").reset();
     $("#checkoutModal").classList.add("hidden");
+    $("#checkoutModal").style.display = "none";
 
     showToast(`Спасибо за покупку! Заказ #${orderId} оформлен.`);
     $("#successText").textContent = `Заказ #${orderId} успешно оформлен. Чек отправлен на почту ${email}.`;
@@ -386,10 +452,7 @@ async function sendTelegram(text) {
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      chat_id: SITE_CONFIG.telegramChatId,
-      text: text
-    })
+    body: JSON.stringify({ chat_id: SITE_CONFIG.telegramChatId, text: text })
   });
   if (!res.ok) throw new Error("Telegram sendMessage failed");
 }
