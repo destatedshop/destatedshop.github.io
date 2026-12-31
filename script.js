@@ -1,5 +1,8 @@
 let cart = JSON.parse(localStorage.getItem("destated_cart") || "[]");
+let orders = JSON.parse(localStorage.getItem("destated_orders") || "[]");
 let isSubmitting = false;
+let appliedPromo = null;
+let promoDiscount = 0;
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
@@ -24,6 +27,15 @@ document.addEventListener("DOMContentLoaded", () => {
     $("#copyCardBtn").addEventListener("click", copyCard);
     $("#receiptInput").addEventListener("change", validateForm);
     $("#orderForm").addEventListener("submit", submitOrder);
+    $("#applyPromoBtn").addEventListener("click", applyPromo);
+
+    $("#ordersLink").addEventListener("click", (e) => { e.preventDefault(); openOrders(); });
+    $("#ordersClose").addEventListener("click", () => $("#ordersModal").classList.add("hidden"));
+    $("#clearOrdersBtn").addEventListener("click", clearOrders);
+
+    // Лайтбокс
+    const lb = $("#lightbox");
+    if (lb) lb.addEventListener("click", () => lb.classList.add("hidden"));
 
     $$(".filter-btn").forEach(btn => {
       btn.addEventListener("click", (e) => {
@@ -71,11 +83,8 @@ document.addEventListener("DOMContentLoaded", () => {
       e.preventDefault();
       logo.classList.add("logo-hit");
       setTimeout(() => logo.classList.remove("logo-hit"), 200);
-      if ($("#catalog")) {
-        $("#catalog").scrollIntoView({ behavior: "smooth" });
-      } else {
-        window.location.href = "index.html";
-      }
+      if ($("#catalog")) $("#catalog").scrollIntoView({ behavior: "smooth" });
+      else window.location.href = "index.html";
     });
   }
 });
@@ -109,13 +118,21 @@ function renderProducts() {
   if (sort === "priceDesc") list.sort((a, b) => b.price - a.price);
 
   $("#productGrid").innerHTML = list.map(p => {
-    const firstImg = getProductImages(p)[0] || "images/products/placeholder.svg";
+    const firstImg = p.soldOut && p.soldOutImage ? p.soldOutImage : (getProductImages(p)[0] || "images/products/placeholder.svg");
+    const oldPrice = p.oldPrice || p.price + 500;
+    const badge = p.soldOut ? `<span class="badge soldout">НЕТ В НАЛИЧИИ</span>`
+      : p.lastOne ? `<span class="badge last">ПОСЛЕДНИЙ ЭКЗЕМПЛЯР</span>`
+      : p.isNew ? `<span class="badge new">НОВИНКА</span>` : "";
     return `
-    <div class="product-card" data-id="${p.id}">
+    <div class="product-card ${p.soldOut ? "soldout" : ""}" data-id="${p.id}">
+      ${badge}
       <img src="${firstImg}" alt="${p.name}">
       <div class="product-info">
         <div class="product-name">${p.name}</div>
-        <div class="product-price">${p.price} ${SITE_CONFIG.currency}</div>
+        <div class="product-price-row">
+          <span class="product-price">${p.price} ${SITE_CONFIG.currency}</span>
+          ${!p.soldOut ? `<span class="product-old-price">${oldPrice} ${SITE_CONFIG.currency}</span>` : ""}
+        </div>
         <div class="swatches">
           ${p.colors.map(c => `<span class="swatch ${colorClass(c)}" title="${c}"></span>`).join("")}
         </div>
@@ -147,12 +164,12 @@ function openProductModal(id) {
   const images = getProductImages(p);
   const galleryHTML = images.length > 1 ? `
     <div class="product-gallery">
-      <img id="mainProductImage" src="${images[0]}" alt="${p.name}">
+      <img id="mainProductImage" src="${images[0]}" alt="${p.name}" class="modal-main-img">
       <div class="gallery-thumbs">
         ${images.map((src, i) => `<img src="${src}" data-idx="${i}" class="gallery-thumb ${i===0?'active':''}">`).join("")}
       </div>
     </div>
-  ` : `<img src="${images[0] || 'images/products/placeholder.svg'}" alt="${p.name}" style="width:100%;border-radius:6px;margin-bottom:12px;">`;
+  ` : `<img src="${p.soldOut && p.soldOutImage ? p.soldOutImage : (images[0] || 'images/products/placeholder.svg')}" alt="${p.name}" class="modal-main-img" style="width:100%;border-radius:6px;margin-bottom:12px;">`;
 
   const colorSwatches = p.colors.length ? `
     <div class="color-picker">
@@ -168,26 +185,42 @@ function openProductModal(id) {
     </div>
   ` : "";
 
+  const oldPrice = p.oldPrice || p.price + 500;
+
   $("#modalBody").innerHTML = `
     ${galleryHTML}
     <h2>${p.name}</h2>
-    <p style="font-size:20px;font-weight:bold;margin:8px 0;">${p.price} ${SITE_CONFIG.currency}</p>
+    <p style="font-size:20px;font-weight:bold;margin:8px 0;">
+      ${p.price} ${SITE_CONFIG.currency}
+      ${!p.soldOut ? `<span class="product-old-price">${oldPrice} ${SITE_CONFIG.currency}</span>` : ""}
+    </p>
     <p>${p.description}</p>
     ${p.measurements ? `<p><strong>Замеры:</strong> ${p.measurements}</p>` : ""}
+    ${p.soldOut ? `<p style="color:#ff5555;"><strong>Нет в наличии</strong></p>` : ""}
     ${colorSwatches}
     ${p.sizes.length ? `
       <p style="margin-top:8px;"><strong>Размер:</strong></p>
       <select id="modalSize">${p.sizes.map(s => `<option value="${s}">${s}</option>`).join("")}</select>
       <div id="sizeMeasurements" style="margin-top:8px;color:#aaa;"></div>
     ` : ""}
-    <button class="btn-primary" id="addToCartBtn" style="margin-top:12px;">В корзину</button>
+    <button class="btn-primary" id="addToCartBtn" style="margin-top:12px;" ${p.soldOut ? "disabled" : ""}>${p.soldOut ? "Нет в наличии" : "В корзину"}</button>
   `;
   $("#productModal").classList.remove("hidden");
+
+  // Лайтбокс для фото
+  $$(".modal-main-img, .gallery-thumb").forEach(img => {
+    img.style.cursor = "zoom-in";
+    img.addEventListener("click", () => {
+      $("#lightboxImg").src = img.src;
+      $("#lightbox").classList.remove("hidden");
+    });
+  });
 
   if (images.length > 1) {
     const mainImg = $("#mainProductImage");
     $$(".gallery-thumb").forEach(t => {
-      t.addEventListener("click", () => {
+      t.addEventListener("click", (e) => {
+        e.stopPropagation();
         $$(".gallery-thumb").forEach(x => x.classList.remove("active"));
         t.classList.add("active");
         mainImg.src = t.src;
@@ -219,6 +252,7 @@ function openProductModal(id) {
   }
 
   $("#addToCartBtn").addEventListener("click", () => {
+    if (p.soldOut) return;
     const size = p.sizes.length ? $("#modalSize").value : "";
     addToCart(p.id, selectedColor, size);
     $("#productModal").classList.add("hidden");
@@ -231,9 +265,20 @@ function addToCart(id, color, size) {
   else cart.push({ id, color, size, qty: 1 });
   saveCart();
   updateCartCount();
+  bumpCart();
+  showToast("Товар добавлен в корзину");
+}
+
+function bumpCart() {
+  const btn = $("#cartBtn");
+  if (!btn) return;
+  btn.classList.remove("bump");
+  void btn.offsetWidth;
+  btn.classList.add("bump");
 }
 
 function saveCart() { localStorage.setItem("destated_cart", JSON.stringify(cart)); }
+function saveOrders() { localStorage.setItem("destated_orders", JSON.stringify(orders)); }
 
 function updateCartCount() {
   const el = $("#cartCount");
@@ -264,10 +309,12 @@ function openCart() {
     }).join("");
     $$(".remove-item").forEach(btn => {
       btn.addEventListener("click", () => {
-        cart.splice(+btn.dataset.idx, 1);
-        saveCart();
-        updateCartCount();
-        openCart();
+        if (confirm("Удалить товар из корзины?")) {
+          cart.splice(+btn.dataset.idx, 1);
+          saveCart();
+          updateCartCount();
+          openCart();
+        }
       });
     });
     const total = cart.reduce((s, i) => {
@@ -295,6 +342,23 @@ function copyCard() {
   navigator.clipboard.writeText(SITE_CONFIG.cardNumber).then(() => alert("Номер карты скопирован"));
 }
 
+function applyPromo() {
+  const code = $("#promoInput").value.trim().toUpperCase();
+  const status = $("#promoStatus");
+  if (!code) { status.textContent = ""; appliedPromo = null; promoDiscount = 0; return; }
+  if (PROMOCODES[code]) {
+    appliedPromo = code;
+    promoDiscount = PROMOCODES[code];
+    status.classList.remove("error");
+    status.textContent = `Промокод применён: ${code}`;
+  } else {
+    appliedPromo = null;
+    promoDiscount = 0;
+    status.classList.add("error");
+    status.textContent = "Промокод не найден";
+  }
+}
+
 function showToast(message) {
   const toast = $("#toast");
   toast.textContent = message;
@@ -303,7 +367,31 @@ function showToast(message) {
   setTimeout(() => {
     toast.classList.remove("show");
     setTimeout(() => toast.classList.add("hidden"), 300);
-  }, 3500);
+  }, 2500);
+}
+
+function openOrders() {
+  const list = $("#ordersList");
+  if (!orders.length) {
+    list.innerHTML = "<p>Заказов пока нет.</p>";
+  } else {
+    list.innerHTML = orders.map(o => `
+      <div class="cart-item" style="flex-direction:column;align-items:flex-start;">
+        <div><strong>Заказ #${o.id}</strong> — ${o.date}</div>
+        <div style="font-size:13px;color:#aaa;">${o.items}</div>
+        <div style="font-size:13px;">Итого: ${o.total} руб.</div>
+      </div>
+    `).join("");
+  }
+  $("#ordersModal").classList.remove("hidden");
+}
+
+function clearOrders() {
+  if (confirm("Очистить все ваши заказы?")) {
+    orders = [];
+    saveOrders();
+    openOrders();
+  }
 }
 
 async function submitOrder(e) {
@@ -338,10 +426,15 @@ async function submitOrder(e) {
     return `${i+1}. ${p.name}${optsStr} × ${item.qty} = ${p.price * item.qty} руб.`;
   }).join("\n");
 
-  const total = cart.reduce((s, i) => {
+  let total = cart.reduce((s, i) => {
     const p = PRODUCTS.find(x => x.id === i.id);
     return s + p.price * i.qty;
   }, 0);
+
+  if (promoDiscount) {
+    if (promoDiscount.type === "percent") total = Math.round(total * (1 - promoDiscount.discount / 100));
+    if (promoDiscount.type === "fixed") total = Math.max(0, total - promoDiscount.fixed);
+  }
 
   const orderText =
 `Заказ #${orderId} DESTATED
@@ -357,6 +450,7 @@ Telegram: ${telegram}
 ${itemsLines}
 
 Итого: ${total} руб.
+Промокод: ${appliedPromo || "—"}
 Комментарий: ${comment}`;
 
   const receiptText =
@@ -422,10 +516,15 @@ ${SITE_CONFIG.cardNumber}
       }
     }
 
+    orders.push({ id: orderId, date: dateStr, items: itemsLines, total });
+    saveOrders();
+
     cart = [];
     saveCart();
     updateCartCount();
     $("#orderForm").reset();
+    appliedPromo = null;
+    promoDiscount = 0;
     $("#checkoutModal").classList.add("hidden");
 
     showToast(`Спасибо за покупку! Заказ #${orderId} оформлен.`);
