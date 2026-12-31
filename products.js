@@ -1,23 +1,26 @@
-// ================== НАСТРОЙКИ САЙТА ==================
 const SITE_CONFIG = {
   brandName: "DESTATED",
-  bannerTitle: "DESTATED — официальный каталог",
+  bannerTitle: "destated - каталог",
   supportTelegram: "its_loony",
   supportEmail: "destated.shop@gmail.com",
   cardNumber: "2200 1536 4374 4544",
   currency: "руб.",
 
-  // === ВСТАВЬТЕ СВОИ ДАННЫЕ ИЗ ЧАСТИ 1 ===
-  telegramBotToken: "9190493542:AAFGtkMDC-oaM42t3HBL8zv1dq6HXRET_i8",
-  telegramChatId: "7440454154",
+  telegramBotToken: "ВСТАВЬТЕ_СЮДА_ТОКЕН_БОТА",
+  telegramChatId: "ВСТАВЬТЕ_СЮДА_CHAT_ID",
 
-  emailjsServiceId: "service_4l2o0p4",
-  emailjsTemplateId: "template_vupz8lp",
-  emailjsPublicKey: "gHwUcmUYtUT_h3N4H"
+  emailjsServiceId: "ВСТАВЬТЕ_SERVICE_ID",
+  emailjsTemplateId: "ВСТАВЬТЕ_TEMPLATE_ID",
+  emailjsPublicKey: "ВСТАВЬТЕ_PUBLIC_KEY"
 };
 
-// ================== ТОВАРЫ ==================
-// Чтобы добавить товар — скопируйте блок { ... } и измените значения.
+// ===== ПРОМОКОДЫ =====
+// discount: 10 = 10%, fixed: 500 = 500 руб.
+const PROMOCODES = {
+  "DESTATED10": { discount: 10, type: "percent" },
+  "SALE500": { fixed: 500, type: "fixed" }
+};
+
 const PRODUCTS = [
   {
     id: 1,
@@ -29,7 +32,8 @@ const PRODUCTS = [
     sizes: [],
     measurements: "21х16х7, ремень 130",
     description: 'Все принты выполнены в виде нашивок с качественной сублимационной печатью. Люверсы держатся надежно, отверстия сквозные, но ничего не выпадает.',
-    image: "images/products/placeholder.svg"
+    image: "images/products/placeholder.svg",
+    lastOne: true
   },
   {
     id: 2,
@@ -141,17 +145,8 @@ const PRODUCTS = [
   }
 ];
 
-// Список разделов для фильтра (можно дополнять)
 const CATEGORIES = [
   "Аксессуары", "Кепки", "Наборы", "Сумки",
   "Ветровки", "Лонгсливы", "Перчатки/Шарфы/Шапки", "Плащи",
   "Толстовки", "Трусы", "Футболки", "Шорты", "Штаны"
 ];
-
-// Как добавить будущий товар с размерами (одежду): в блоке товара укажите:
-// sizes: ["S", "M", "L"],
-// measurementsBySize: {
-//   "S": "длина 66, ширина 50, рукав 60",
-//   "M": "длина 68, ширина 52, рукав 61",
-//   "L": "длина 70, ширина 54, рукав 62"
-// },
