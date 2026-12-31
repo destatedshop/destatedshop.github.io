@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>destated - каталог</title>
+<link rel="icon" type="image/png" href="images/logo.png">
+<link rel="apple-touch-icon" href="images/logo.png">
+<meta name="theme-color" content="#0d0d0d">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 </head>
@@ -14,9 +17,14 @@
     <a href="#" class="logo" id="logoLink"><img src="images/logo.png" alt="DESTATED"></a>
     <nav>
       <a href="#catalog">Каталог</a>
+      <span class="nav-sep">|</span>
       <a href="about.html">О бренде</a>
+      <span class="nav-sep">|</span>
       <a href="#reviews">Отзывы</a>
+      <span class="nav-sep">|</span>
       <a href="privacy.html">Политика</a>
+      <span class="nav-sep">|</span>
+      <a href="#" id="ordersLink">Ваши заказы</a>
     </nav>
     <button id="cartBtn">Корзина <span id="cartCount">0</span></button>
   </div>
@@ -55,7 +63,18 @@
   <div id="productGrid" class="product-grid"></div>
 </main>
 
-<!-- Отзывы внизу каталога -->
+<!-- FAQ -->
+<section class="container faq-section">
+  <h2 class="faq-title">FAQ (частые вопросы)</h2>
+  <p><strong>1. Как доставляется заказ?</strong><br>
+  Доставка заказов осуществляется через службу СДЭК. Пишите точный город и точный адрес пункта СДЭК в вашем городе, где сможете забрать свой заказ.</p>
+  <p><strong>2. Как отследить заказ?</strong><br>
+  После отправки заказа вы сможете отслеживать его в приложении СДЭК. Заказ создастся продавцом. Обычно срок отправки 1–3 дня. В очень редких случаях задержки мы обязательно оповестим вас об этом. Если заказ не отображается, то вам на почту приходит трек-номер для СДЭК.</p>
+  <p><strong>3. Где найти трек-номер?</strong><br>
+  Трек-номер придёт на электронную почту, указанную при оформлении заказа. Если письмо не пришло, проверьте папку «Спам» или свяжитесь с поддержкой.</p>
+</section>
+
+<!-- Отзывы -->
 <section class="container reviews-mini-section" id="reviews">
   <h2 class="section-title glitch" data-text="ОТЗЫВЫ">ОТЗЫВЫ</h2>
   <div class="reviews-mini-grid">
@@ -98,6 +117,11 @@
   </div>
 </div>
 
+<!-- Лайтбокс -->
+<div id="lightbox" class="lightbox hidden">
+  <img id="lightboxImg" src="" alt="">
+</div>
+
 <!-- Корзина -->
 <div id="cartModal" class="modal hidden">
   <div class="modal-content cart-content">
@@ -123,6 +147,12 @@
       <input type="text" id="pvz" placeholder="Пункт СДЭК (адрес ПВЗ)" required>
       <textarea id="comment" placeholder="Комментарий"></textarea>
 
+      <div class="promo-block">
+        <input type="text" id="promoInput" placeholder="Промокод (если есть)">
+        <button type="button" id="applyPromoBtn" class="btn-secondary">Применить</button>
+        <p id="promoStatus" class="promo-status"></p>
+      </div>
+
       <div class="payment-block">
         <p><strong>Оплата товара:</strong> перевод на карту</p>
         <p class="card-number" id="cardNumber"></p>
@@ -136,12 +166,22 @@
   </div>
 </div>
 
-<!-- Успех -->
+<!-- Экран успеха -->
 <div id="successModal" class="modal hidden">
   <div class="modal-content success-content">
     <h2 class="glitch" data-text="СПАСИБО ЗА ПОКУПКУ!">СПАСИБО ЗА ПОКУПКУ!</h2>
     <p id="successText"></p>
     <button id="successClose" class="btn-primary">Закрыть</button>
+  </div>
+</div>
+
+<!-- Ваши заказы -->
+<div id="ordersModal" class="modal hidden">
+  <div class="modal-content">
+    <button class="modal-close" id="ordersClose">✕</button>
+    <h2>Ваши заказы</h2>
+    <div id="ordersList"></div>
+    <button id="clearOrdersBtn" class="btn-secondary" style="margin-top:12px;">Очистить заказы</button>
   </div>
 </div>
 
