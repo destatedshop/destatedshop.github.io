@@ -6,12 +6,12 @@ const SITE_CONFIG = {
   cardNumber: "2200 1536 4374 4544",
   currency: "руб.",
 
-  telegramBotToken: "ВСТАВЬТЕ_СЮДА_ТОКЕН_БОТА",
-  telegramChatId: "ВСТАВЬТЕ_СЮДА_CHAT_ID",
+  telegramBotToken: "9190493542:AAFGtkMDC-oaM42t3HBL8zv1dq6HXRET_i8",
+  telegramChatId: "7440454154",
 
-  emailjsServiceId: "ВСТАВЬТЕ_SERVICE_ID",
-  emailjsTemplateId: "ВСТАВЬТЕ_TEMPLATE_ID",
-  emailjsPublicKey: "ВСТАВЬТЕ_PUBLIC_KEY"
+  emailjsServiceId: "service_4l2o0p4",
+  emailjsTemplateId: "template_vupz8lp",
+  emailjsPublicKey: "gHwUcmUYtUT_h3N4H"
 };
 
 const PRODUCTS = [
