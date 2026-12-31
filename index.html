@@ -23,7 +23,50 @@
 
 <section class="banner">
   <div class="container">
-    <h1>DESTATED — официальный каталог</h1>
+    <h1 class="glitch" data-text="DESTATED — официальный каталог">DESTATED — официальный каталог</h1>
+  </div>
+</section>
+
+<!-- ОТЗЫВЫ -->
+<section class="reviews-section container">
+  <h2 class="section-title glitch" data-text="ОТЗЫВЫ">ОТЗЫВЫ</h2>
+  <div class="reviews-grid">
+    <div class="review-card">
+      <div class="review-photo">
+        <img src="images/reviews/review-1.jpg" alt="Фото отзыва 1" onerror="this.style.display='none'">
+      </div>
+      <div class="review-body">
+        <div class="review-name">finesse cult anthem</div>
+        <div class="review-text">сумка выглядит круто, по размеру идеальная, всё нужное помещается</div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="review-photo">
+        <img src="images/reviews/review-2.jpg" alt="Фото отзыва 2" onerror="this.style.display='none'">
+      </div>
+      <div class="review-body">
+        <div class="review-name">EmDzZzIk 44 :):</div>
+        <div class="review-text">Ваще Пэсня</div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="review-photo">
+        <img src="images/reviews/review-3.jpg" alt="Фото отзыва 3" onerror="this.style.display='none'">
+      </div>
+      <div class="review-body">
+        <div class="review-name">##nølifer</div>
+        <div class="review-text">это топ, тетради кстати как раз влезли, Юра просто босс</div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="review-photo">
+        <img src="images/reviews/review-4.jpg" alt="Фото отзыва 4" onerror="this.style.display='none'">
+      </div>
+      <div class="review-body">
+        <div class="review-name">quphag1n</div>
+        <div class="review-text">Ваще четко и быстро доставлено автору респект от всей моей шараги</div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -100,14 +143,17 @@
   </div>
 </div>
 
-<!-- Экран успеха -->
+<!-- Экран успеха (большой) -->
 <div id="successModal" class="modal hidden">
-  <div class="modal-content">
-    <h2>Спасибо за покупку!</h2>
+  <div class="modal-content success-content">
+    <h2 class="glitch" data-text="СПАСИБО ЗА ПОКУПКУ!">СПАСИБО ЗА ПОКУПКУ!</h2>
     <p id="successText"></p>
     <button id="successClose" class="btn-primary">Закрыть</button>
   </div>
 </div>
+
+<!-- Всплывающее уведомление -->
+<div id="toast" class="toast hidden"></div>
 
 <footer>
   <div class="container footer-inner">
