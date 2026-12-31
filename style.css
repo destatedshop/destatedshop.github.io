@@ -13,7 +13,7 @@ body {
 a { color: #fff; text-decoration: none; }
 .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
 
-/* ===== ГЛИТЧ (паттерн как на скрине) ===== */
+/* ===== БЕЛЫЙ ГЛИТЧ ===== */
 .glitch {
   position: relative;
   display: inline-block;
@@ -31,54 +31,53 @@ a { color: #fff; text-decoration: none; }
   overflow: hidden;
   opacity: 0;
   pointer-events: none;
+  color: #fff;
   background: repeating-linear-gradient(
     0deg,
-    rgba(255,255,255,.08) 0px,
-    rgba(255,255,255,.08) 1px,
+    rgba(255,255,255,.15) 0px,
+    rgba(255,255,255,.15) 1px,
     transparent 1px,
     transparent 3px
   );
 }
 .glitch:hover::before {
   opacity: 1;
-  color: #ff2d55;
-  transform: translate(-2px, 0);
+  transform: translate(-3px, 0);
   clip-path: polygon(0 0, 100% 0, 100% 18%, 0 18%, 0 42%, 100% 42%, 100% 57%, 0 57%, 0 82%, 100% 82%, 100% 100%, 0 100%);
-  animation: glitch-block .28s steps(2) infinite alternate-reverse;
+  animation: glitch-white .26s steps(2) infinite alternate-reverse;
 }
 .glitch:hover::after {
   opacity: 1;
-  color: #00f0ff;
-  transform: translate(2px, 0);
+  transform: translate(3px, 0);
   clip-path: polygon(0 14%, 100% 14%, 100% 36%, 0 36%, 0 60%, 100% 60%, 100% 78%, 0 78%, 0 100%, 100% 100%, 100% 0, 0 0);
-  animation: glitch-block2 .28s steps(2) infinite alternate-reverse;
+  animation: glitch-white2 .26s steps(2) infinite alternate-reverse;
 }
-@keyframes glitch-block {
-  0% { transform: translate(-2px, 0); }
+@keyframes glitch-white {
+  0% { transform: translate(-3px, 0); }
   25% { transform: translate(2px, -1px); }
-  50% { transform: translate(-3px, 1px); }
-  75% { transform: translate(2px, 0); }
-  100% { transform: translate(-2px, 0); }
+  50% { transform: translate(-4px, 1px); }
+  75% { transform: translate(3px, 0); }
+  100% { transform: translate(-3px, 0); }
 }
-@keyframes glitch-block2 {
-  0% { transform: translate(2px, 0); }
+@keyframes glitch-white2 {
+  0% { transform: translate(3px, 0); }
   25% { transform: translate(-2px, 1px); }
-  50% { transform: translate(3px, -1px); }
-  75% { transform: translate(-2px, 0); }
-  100% { transform: translate(2px, 0); }
+  50% { transform: translate(4px, -1px); }
+  75% { transform: translate(-3px, 0); }
+  100% { transform: translate(3px, 0); }
 }
 
-/* Глитч при прокрутке: искажение текста и полосы */
+/* Глитч при прокрутке: только белый, без RGB */
 .glitch-scroll {
   animation: scrollGlitch .22s steps(2) 1;
-  text-shadow: 2px 0 #ff2d55, -2px 0 #00f0ff;
+  text-shadow: 2px 0 rgba(255,255,255,.7), -2px 0 rgba(255,255,255,.7);
 }
 @keyframes scrollGlitch {
   0% { transform: translate(0, 0); filter: none; }
-  20% { transform: translate(-2px, 0) skewX(1deg); filter: drop-shadow(3px 0 #ff2d55) drop-shadow(-3px 0 #00f0ff); }
-  40% { transform: translate(2px, -1px) skewX(-1deg); filter: drop-shadow(-3px 0 #ff2d55) drop-shadow(3px 0 #00f0ff); }
-  60% { transform: translate(-1px, 1px); filter: drop-shadow(2px 0 #ff2d55) drop-shadow(-2px 0 #00f0ff); }
-  80% { transform: translate(1px, 0); filter: drop-shadow(-1px 0 #ff2d55) drop-shadow(1px 0 #00f0ff); }
+  20% { transform: translate(-2px, 0) skewX(1deg); filter: drop-shadow(3px 0 rgba(255,255,255,.6)); }
+  40% { transform: translate(2px, -1px) skewX(-1deg); filter: drop-shadow(-3px 0 rgba(255,255,255,.6)); }
+  60% { transform: translate(-1px, 1px); filter: drop-shadow(2px 0 rgba(255,255,255,.5)); }
+  80% { transform: translate(1px, 0); filter: drop-shadow(-1px 0 rgba(255,255,255,.5)); }
   100% { transform: translate(0, 0); filter: none; }
 }
 
@@ -138,7 +137,6 @@ nav a:hover { color: #fff; text-shadow: 0 0 8px #fff; }
   margin-bottom: 20px;
   text-align: center;
 }
-.reviews-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .reviews-mini-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .review-card {
   background: #151515;
@@ -210,7 +208,6 @@ main { padding: 30px 16px; }
 .swatch.grey { background: #888; }
 .swatch.selected { border-color: #fff; box-shadow: 0 0 10px rgba(255,255,255,.6); }
 
-/* Пикер цвета в карточке товара */
 .color-picker { margin-top: 10px; }
 .color-options { display: flex; gap: 12px; margin: 8px 0; }
 .color-option {
@@ -320,7 +317,6 @@ footer a { color: #fff; text-decoration: underline; }
 .page-content h1 { margin-bottom: 16px; margin-top: 20px; }
 .page-content p { margin-bottom: 10px; }
 
-/* О бренде: котик слева */
 .about-layout { display: flex; gap: 28px; align-items: flex-start; }
 .about-image { flex: 0 0 280px; }
 .about-image img { width: 100%; border-radius: 10px; border: 1px solid #2a2a2a; }
@@ -328,11 +324,8 @@ footer a { color: #fff; text-decoration: underline; }
 .about-text h1 { margin-bottom: 16px; }
 .about-text p { margin-bottom: 12px; }
 
-.reviews-page { padding: 30px 16px; }
-
 /* ===== МОБИЛЬНАЯ ВЕРСИЯ ===== */
 @media (max-width: 900px) {
-  .reviews-grid { grid-template-columns: repeat(2, 1fr); }
   .reviews-mini-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 600px) {
@@ -340,7 +333,6 @@ footer a { color: #fff; text-decoration: underline; }
   .logo img { height: 50px; }
   .banner { padding: 60px 0; }
   .banner h1 { font-size: 22px; letter-spacing: 2px; }
-  .reviews-grid, .reviews-mini-grid { grid-template-columns: 1fr; }
   .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .product-name { font-size: 13px; }
   .product-price { font-size: 14px; }
@@ -348,4 +340,24 @@ footer a { color: #fff; text-decoration: underline; }
   .about-image { flex: none; width: 100%; max-width: 280px; margin: 0 auto; }
   .swatch { width: 30px; height: 30px; }
   .color-option .swatch { width: 30px; height: 30px; }
+
+  /* Горизонтальная прокрутка отзывов на телефоне */
+  .reviews-mini-grid {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 12px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 10px;
+  }
+  .reviews-mini-grid::-webkit-scrollbar { height: 6px; }
+  .reviews-mini-grid::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+  .review-card.mini {
+    flex: 0 0 75%;
+    max-width: none;
+    scroll-snap-align: center;
+    transform: none;
+  }
+  .review-card.mini:hover { transform: none; }
 }
