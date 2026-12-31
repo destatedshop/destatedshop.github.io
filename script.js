@@ -1,4 +1,5 @@
 let cart = JSON.parse(localStorage.getItem("destated_cart") || "[]");
+let isSubmitting = false; // защита от повторной отправки
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
@@ -189,7 +190,7 @@ function openCheckout() {
 
 function validateForm() {
   const file = $("#receiptInput").files[0];
-  $("#submitOrderBtn").disabled = !file;
+  $("#submitOrderBtn").disabled = !file || isSubmitting;
 }
 
 function copyCard() {
@@ -200,6 +201,10 @@ function copyCard() {
 
 async function submitOrder(e) {
   e.preventDefault();
+
+  // ЗАЩИТА ОТ СПАМА: если уже отправляется — выходим
+  if (isSubmitting) return;
+
   const file = $("#receiptInput").files[0];
   if (!file) return;
 
@@ -210,6 +215,12 @@ async function submitOrder(e) {
   const city = $("#city").value.trim();
   const pvz = $("#pvz").value.trim();
   const comment = $("#comment").value.trim();
+
+  // Проверка обязательных полей (на случай, если браузер пропустил)
+  if (!fio || !phone || !email || !telegram || !city || !pvz) {
+    alert("Пожалуйста, заполните все обязательные поля.");
+    return;
+  }
 
   const now = new Date();
   const dateStr = now.toLocaleDateString("ru-RU");
@@ -270,15 +281,20 @@ Telegram: ${telegram}
 СОСТАВ ЗАКАЗА
 ${itemsLines}
 ────────────────────────────────────────
-
 ИТОГО К ОПЛАТЕ: ${total} руб.
+Оплата товара: перевод на карту
+${SITE_CONFIG.cardNumber}
 Чек перевода: прикреплён ✅
 ────────────────────────────────────────
+
+Ваш комментарий: ${comment || "—"}
 
 Поддержка: @${SITE_CONFIG.supportTelegram}
 Почта: ${SITE_CONFIG.supportEmail}
 ════════════════════════════════════════`;
 
+  // Блокируем повторную отправку
+  isSubmitting = true;
   $("#submitOrderBtn").disabled = true;
   $("#submitOrderBtn").textContent = "Отправка...";
 
@@ -319,8 +335,10 @@ ${itemsLines}
     console.error(err);
     alert("Ошибка при отправке заказа. Напишите в поддержку @its_loony.");
   } finally {
+    isSubmitting = false;
     $("#submitOrderBtn").disabled = false;
     $("#submitOrderBtn").textContent = "Оформить заказ";
+    validateForm();
   }
 }
 
