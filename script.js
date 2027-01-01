@@ -24,6 +24,10 @@ document.addEventListener("DOMContentLoaded", () => {
   initBannerTyping();
   initRevealObserver();
   updateFavCount();
+  initEye();
+  initLogoAutoGlitch();
+  initLogoSpamScreamer();
+  initRandomGlitch();
 
   document.addEventListener("click", () => {
     const a1 = document.getElementById("screamAudio");
@@ -146,6 +150,81 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+
+/* Глаз следит за курсором */
+function initEye() {
+  const pupil = $("#eyePupil");
+  const eye = $("#eye");
+  if (!pupil || !eye) return;
+  document.addEventListener("mousemove", (e) => {
+    const rect = eye.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = e.clientX - cx;
+    const dy = e.clientY - cy;
+    const angle = Math.atan2(dy, dx);
+    const dist = Math.min(8, Math.hypot(dx, dy) / 20);
+    pupil.setAttribute("cx", 32 + Math.cos(angle) * dist);
+    pupil.setAttribute("cy", 16 + Math.sin(angle) * dist * 0.5);
+  });
+}
+
+/* Автоглитч логотипа каждые 7 сек */
+function initLogoAutoGlitch() {
+  const logo = $("#logoLink");
+  if (!logo) return;
+  setInterval(() => {
+    logo.classList.add("glitch-auto");
+    setTimeout(() => logo.classList.remove("glitch-auto"), 500);
+  }, 7000);
+}
+
+/* 20 кликов по логотипу → видео-скример */
+function initLogoSpamScreamer() {
+  const logo = $("#logoLink");
+  const vs = $("#videoScreamer");
+  const video = $("#screamerVideo");
+  if (!logo || !vs || !video) return;
+  let clicks = 0;
+  let timer = null;
+
+  logo.addEventListener("click", () => {
+    clicks++;
+    clearTimeout(timer);
+    timer = setTimeout(() => { clicks = 0; }, 3000);
+    if (clicks >= 20) {
+      clicks = 0;
+      const isMobile = window.innerWidth < 768;
+      video.src = isMobile ? "images/scare-video-mobile.mp4" : "images/scare-video.mp4";
+      video.currentTime = 0;
+      vs.classList.add("show");
+      video.play().catch(() => {});
+      const a = document.getElementById("screamAudio");
+      if (a) { a.currentTime = 0; a.volume = 1; a.play().catch(() => {}); }
+      setTimeout(() => {
+        vs.classList.remove("show");
+        video.pause();
+        video.currentTime = 0;
+      }, 2500);
+    }
+  });
+}
+
+/* Случайные глитч-помехи раз в 15–20 сек */
+function initRandomGlitch() {
+  const vhs = $("#vhsLines");
+  const run = () => {
+    document.body.classList.add("glitch-all");
+    if (vhs) vhs.classList.add("active");
+    setTimeout(() => {
+      document.body.classList.remove("glitch-all");
+      if (vhs) vhs.classList.remove("active");
+    }, 220);
+    const next = 15000 + Math.random() * 5000;
+    setTimeout(run, next);
+  };
+  setTimeout(run, 15000);
+}
 
 function initPageFlash() {
   const flash = $("#pageFlash");
@@ -323,7 +402,9 @@ function renderProducts() {
   if (sort === "priceDesc") list.sort((a, b) => b.price - a.price);
 
   $("#productGrid").innerHTML = list.map(p => {
-    const firstImg = p.soldOut && p.soldOutImage ? p.soldOutImage : (getProductImages(p)[0] || "images/products/placeholder.svg");
+    const imgs = getProductImages(p);
+    const firstImg = p.soldOut && p.soldOutImage ? p.soldOutImage : (imgs[0] || "images/products/placeholder.svg");
+    const secondImg = imgs.length > 1 ? imgs[1] : null;
     const oldPrice = p.oldPrice || p.price + 500;
     const badge = p.soldOut ? `<span class="badge soldout">НЕТ В НАЛИЧИИ</span>`
       : p.isNew ? `<span class="badge new">НОВИНКА</span>` : "";
@@ -337,6 +418,7 @@ function renderProducts() {
         </svg>
       </button>
       <img src="${firstImg}" alt="${p.name}">
+      ${secondImg ? `<img src="${secondImg}" alt="${p.name}" class="hover-img">` : ""}
       <div class="product-info">
         <div class="product-name">${p.name}</div>
         <div class="product-price-row">
@@ -427,7 +509,7 @@ function openProductModal(id) {
         </div>
         <p>${p.description}</p>
         ${p.measurements ? `<p><strong>Замеры:</strong> ${p.measurements}</p>` : ""}
-        ${p.soldOut ? `<p style="color:#ff5555;"><strong>Нет в наличии</strong></p>` : ""}
+        ${p.soldOut ? `<p style="color:#ff0033;"><strong>Нет в наличии</strong></p>` : ""}
         ${colorSwatches}
         ${p.sizes.length ? `
           <p style="margin-top:8px;"><strong>Размер:</strong></p>
