@@ -79,6 +79,8 @@ a { color: #fff; text-decoration: none; }
   75% { transform: translate(-3px, 0); }
   100% { transform: translate(3px, 0); }
 }
+.glitch-title { cursor: pointer; user-select: none; }
+
 .glitch-scroll {
   animation: scrollGlitch .22s steps(2) 1;
   text-shadow: 2px 0 rgba(255,255,255,.7), -2px 0 rgba(255,255,255,.7);
@@ -169,29 +171,28 @@ nav a:hover, .desktop-nav a:hover { color: #fff; text-shadow: 0 0 8px #fff; }
 .banner .container { position: relative; z-index: 1; }
 .banner h1 { font-size: 36px; letter-spacing: 3px; text-shadow: 0 2px 12px rgba(0,0,0,.8); min-height: 1.2em; }
 
-/* Бегущая строка */
+/* Бегущая строка (глитч постоянный) */
 .marquee {
   overflow: hidden; border-bottom: 1px solid #2a2a2a; background: #0a0a0a;
   padding: 8px 0; white-space: nowrap;
 }
 .marquee-track {
-  display: inline-block; animation: marquee 22s linear infinite;
+  display: inline-block;
+  animation: marquee 22s linear infinite, marqueeGlitch 0.45s steps(2) infinite;
   font-size: 13px; letter-spacing: 3px; color: #888;
 }
 .marquee-track span { margin: 0 18px; display: inline-block; }
-.marquee-track:hover {
-  color: #fff;
-  text-shadow: 3px 0 rgba(255,255,255,.6), -3px 0 rgba(255,255,255,.6);
-  animation: marquee 22s linear infinite, marqueeGlitch .2s steps(2) infinite;
-}
 @keyframes marquee {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
 @keyframes marqueeGlitch {
-  0% { transform: translateX(0); }
-  50% { transform: translateX(2px); }
-  100% { transform: translateX(-2px); }
+  0%   { color: #888; text-shadow: none; transform: translateX(0); }
+  20%  { color: #fff; text-shadow: 3px 0 rgba(255,255,255,.7), -3px 0 rgba(255,255,255,.7); transform: translateX(1px); }
+  40%  { color: #888; text-shadow: -2px 0 rgba(255,255,255,.6), 2px 0 rgba(255,255,255,.6); transform: translateX(-1px); }
+  60%  { color: #fff; text-shadow: 2px 0 rgba(255,255,255,.5), -2px 0 rgba(255,255,255,.5); transform: translateX(0); }
+  80%  { color: #888; text-shadow: none; transform: translateX(1px); }
+  100% { color: #888; text-shadow: none; transform: translateX(0); }
 }
 
 /* FAQ */
