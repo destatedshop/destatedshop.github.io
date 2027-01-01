@@ -7,6 +7,16 @@ let isSubmitting = false;
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
 
+// Универсальные функции открытия/закрытия модалок
+function openModal(id) {
+  const el = typeof id === "string" ? document.getElementById(id) : id;
+  if (el) el.classList.add("open");
+}
+function closeModal(id) {
+  const el = typeof id === "string" ? document.getElementById(id) : id;
+  if (el) el.classList.remove("open");
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   if (window.emailjs) emailjs.init(SITE_CONFIG.emailjsPublicKey);
 
@@ -23,10 +33,10 @@ document.addEventListener("DOMContentLoaded", () => {
     $("#searchInput").addEventListener("input", renderProducts);
     $("#sortSelect").addEventListener("change", renderProducts);
     $("#cartBtn").addEventListener("click", openCart);
-    $("#cartClose").addEventListener("click", () => $("#cartModal").classList.add("hidden"));
-    $("#checkoutClose").addEventListener("click", () => $("#checkoutModal").classList.add("hidden"));
-    $("#modalClose").addEventListener("click", () => $("#productModal").classList.add("hidden"));
-    $("#successClose").addEventListener("click", () => $("#successModal").classList.add("hidden"));
+    $("#cartClose").addEventListener("click", () => closeModal("cartModal"));
+    $("#checkoutClose").addEventListener("click", () => closeModal("checkoutModal"));
+    $("#modalClose").addEventListener("click", () => closeModal("productModal"));
+    $("#successClose").addEventListener("click", () => closeModal("successModal"));
     $("#checkoutBtn").addEventListener("click", openCheckout);
     $("#copyCardBtn").addEventListener("click", copyCard);
     $("#receiptInput").addEventListener("change", validateForm);
@@ -42,11 +52,18 @@ document.addEventListener("DOMContentLoaded", () => {
         openOrders();
       });
     }
-    $("#ordersClose").addEventListener("click", () => $("#ordersModal").classList.add("hidden"));
+    $("#ordersClose").addEventListener("click", () => closeModal("ordersModal"));
     $("#clearOrdersBtn").addEventListener("click", clearOrders);
 
     const lb = $("#lightbox");
-    if (lb) lb.addEventListener("click", () => lb.classList.add("hidden"));
+    if (lb) lb.addEventListener("click", () => lb.classList.remove("open"));
+
+    // Клик по фону модалки — закрыть
+    $$(".modal").forEach(m => {
+      m.addEventListener("click", (e) => {
+        if (e.target === m) m.classList.remove("open");
+      });
+    });
 
     $$(".filter-btn").forEach(btn => {
       btn.addEventListener("click", (e) => {
@@ -130,14 +147,11 @@ function initBannerTyping() {
   const full = title.getAttribute("data-text") || title.textContent;
   title.textContent = "";
   let i = 0;
-
   const triggerGlitch = () => {
     title.classList.add("glitching");
     setTimeout(() => title.classList.remove("glitching"), 500);
   };
-
   title.addEventListener("click", triggerGlitch);
-
   const typeTimer = setInterval(() => {
     title.textContent = full.slice(0, ++i);
     if (i >= full.length) {
@@ -173,9 +187,7 @@ function showScreamer(elementOrSelector, duration = 500) {
   if (!sc) return;
   sc.classList.add("show");
   if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
-  setTimeout(() => {
-    sc.classList.remove("show");
-  }, duration);
+  setTimeout(() => sc.classList.remove("show"), duration);
 }
 
 function renderFilters() {
@@ -295,13 +307,13 @@ function openProductModal(id) {
     ` : ""}
     <button class="btn-primary" id="addToCartBtn" style="margin-top:12px;" ${p.soldOut ? "disabled" : ""}>${p.soldOut ? "Нет в наличии" : "В корзину"}</button>
   `;
-  $("#productModal").classList.remove("hidden");
+  openModal("productModal");
 
   $$(".modal-main-img, .gallery-thumb").forEach(img => {
     img.style.cursor = "zoom-in";
     img.addEventListener("click", () => {
       $("#lightboxImg").src = img.src;
-      $("#lightbox").classList.remove("hidden");
+      $("#lightbox").classList.add("open");
     });
   });
 
@@ -344,7 +356,7 @@ function openProductModal(id) {
     if (p.soldOut) return;
     const size = p.sizes.length ? $("#modalSize").value : "";
     addToCart(p.id, selectedColor, size);
-    $("#productModal").classList.add("hidden");
+    closeModal("productModal");
   });
 }
 
@@ -458,14 +470,14 @@ function openCart() {
     animateNumber(totalEl, lastTotalShown, total);
     lastTotalShown = total;
   }
-  $("#cartModal").classList.remove("hidden");
+  openModal("cartModal");
 }
 
 function openCheckout() {
   if (!cart.length) return;
-  $("#cartModal").classList.add("hidden");
+  closeModal("cartModal");
   renderCheckoutSummary();
-  $("#checkoutModal").classList.remove("hidden");
+  openModal("checkoutModal");
   validateForm();
 }
 
@@ -496,12 +508,8 @@ function copyCard() {
 function showToast(message) {
   const toast = $("#toast");
   toast.textContent = message;
-  toast.classList.remove("hidden");
   toast.classList.add("show");
-  setTimeout(() => {
-    toast.classList.remove("show");
-    setTimeout(() => toast.classList.add("hidden"), 300);
-  }, 2500);
+  setTimeout(() => toast.classList.remove("show"), 2500);
 }
 
 function openOrders() {
@@ -517,7 +525,7 @@ function openOrders() {
       </div>
     `).join("");
   }
-  $("#ordersModal").classList.remove("hidden");
+  openModal("ordersModal");
 }
 
 function clearOrders() {
@@ -648,11 +656,11 @@ ${SITE_CONFIG.cardNumber}
     saveCart();
     updateCartCount();
     $("#orderForm").reset();
-    $("#checkoutModal").classList.add("hidden");
+    closeModal("checkoutModal");
 
     showToast(`Спасибо за покупку! Заказ #${orderId} оформлен.`);
     $("#successText").textContent = `Заказ #${orderId} успешно оформлен. Чек отправлен на почту ${email}.`;
-    $("#successModal").classList.remove("hidden");
+    openModal("successModal");
   } catch (err) {
     console.error(err);
     alert("Ошибка при отправке заказа. Напишите в поддержку @its_loony.");
