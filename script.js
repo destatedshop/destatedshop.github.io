@@ -25,7 +25,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initRevealObserver();
   updateFavCount();
 
-  // Разблокировка звука при первом клике/тапе
   document.addEventListener("click", () => {
     const a1 = document.getElementById("screamAudio");
     const a2 = document.getElementById("screamAudioCart");
@@ -387,9 +386,11 @@ function openProductModal(id) {
   const images = getProductImages(p);
   const galleryHTML = images.length > 1 ? `
     <div class="product-gallery">
+      <button type="button" class="gallery-arrow prev" id="galleryPrev" aria-label="Предыдущее фото">‹</button>
       <div class="gallery-scroller" id="galleryScroller">
         ${images.map((src, i) => `<img src="${src}" alt="${p.name}" class="gallery-img" data-idx="${i}">`).join("")}
       </div>
+      <button type="button" class="gallery-arrow next" id="galleryNext" aria-label="Следующее фото">›</button>
       <div class="gallery-dots" id="galleryDots">
         ${images.map((_, i) => `<button class="gallery-dot ${i === 0 ? "active" : ""}" data-idx="${i}" aria-label="Фото ${i + 1}"></button>`).join("")}
       </div>
@@ -445,17 +446,36 @@ function openProductModal(id) {
   const scroller = $("#galleryScroller");
   if (scroller && images.length > 1) {
     const dots = $$("#galleryDots .gallery-dot");
+    const prevBtn = $("#galleryPrev");
+    const nextBtn = $("#galleryNext");
+    let currentIdx = 0;
+
+    const updateUI = (idx) => {
+      currentIdx = idx;
+      dots.forEach((d, i) => d.classList.toggle("active", i === idx));
+      if (prevBtn) prevBtn.disabled = idx === 0;
+      if (nextBtn) nextBtn.disabled = idx === images.length - 1;
+    };
+
+    const goTo = (idx) => {
+      const clamped = Math.max(0, Math.min(images.length - 1, idx));
+      scroller.scrollTo({ left: clamped * scroller.clientWidth, behavior: "smooth" });
+      updateUI(clamped);
+    };
+
     scroller.addEventListener("scroll", () => {
       const idx = Math.round(scroller.scrollLeft / scroller.clientWidth);
-      dots.forEach((d, i) => d.classList.toggle("active", i === idx));
+      updateUI(idx);
     }, { passive: true });
 
     dots.forEach(dot => {
-      dot.addEventListener("click", () => {
-        const idx = +dot.dataset.idx;
-        scroller.scrollTo({ left: idx * scroller.clientWidth, behavior: "smooth" });
-      });
+      dot.addEventListener("click", () => goTo(+dot.dataset.idx));
     });
+
+    if (prevBtn) prevBtn.addEventListener("click", () => goTo(currentIdx - 1));
+    if (nextBtn) nextBtn.addEventListener("click", () => goTo(currentIdx + 1));
+
+    updateUI(0);
   }
 
   $$(".gallery-img").forEach(img => {
