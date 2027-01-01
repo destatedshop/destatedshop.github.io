@@ -271,7 +271,7 @@ function openProductModal(id) {
         ${images.map((_, i) => `<button class="gallery-dot ${i === 0 ? "active" : ""}" data-idx="${i}" aria-label="Фото ${i + 1}"></button>`).join("")}
       </div>
     </div>
-  ` : `<img src="${(images[0] || 'images/products/placeholder.svg')}" alt="${p.name}" class="gallery-img" style="width:100%;max-height:36vh;object-fit:contain;border-radius:6px;margin-bottom:10px;cursor:zoom-in;">`;
+  ` : `<img src="${(images[0] || 'images/products/placeholder.svg')}" alt="${p.name}" class="gallery-img" style="width:100%;max-height:46vh;object-fit:contain;border-radius:6px;cursor:zoom-in;">`;
 
   const colorSwatches = p.colors.length ? `
     <div class="color-picker">
@@ -290,22 +290,28 @@ function openProductModal(id) {
   const oldPrice = p.oldPrice || p.price + 500;
 
   $("#modalBody").innerHTML = `
-    ${galleryHTML}
-    <h2>${p.name}</h2>
-    <p style="font-size:19px;font-weight:bold;margin:6px 0;">
-      ${p.price} ${SITE_CONFIG.currency}
-      ${!p.soldOut ? `<span class="product-old-price">${oldPrice} ${SITE_CONFIG.currency}</span>` : ""}
-    </p>
-    <p>${p.description}</p>
-    ${p.measurements ? `<p><strong>Замеры:</strong> ${p.measurements}</p>` : ""}
-    ${p.soldOut ? `<p style="color:#ff5555;"><strong>Нет в наличии</strong></p>` : ""}
-    ${colorSwatches}
-    ${p.sizes.length ? `
-      <p style="margin-top:8px;"><strong>Размер:</strong></p>
-      <select id="modalSize">${p.sizes.map(s => `<option value="${s}">${s}</option>`).join("")}</select>
-      <div id="sizeMeasurements" style="margin-top:8px;color:#aaa;"></div>
-    ` : ""}
-    <button class="btn-primary" id="addToCartBtn" style="margin-top:12px;" ${p.soldOut ? "disabled" : ""}>${p.soldOut ? "Нет в наличии" : "В корзину"}</button>
+    <div class="product-modal-layout">
+      <div class="product-modal-left">
+        ${galleryHTML}
+      </div>
+      <div class="product-modal-right">
+        <h2>${p.name}</h2>
+        <div class="modal-price">
+          ${p.price} ${SITE_CONFIG.currency}
+          ${!p.soldOut ? `<span class="product-old-price">${oldPrice} ${SITE_CONFIG.currency}</span>` : ""}
+        </div>
+        <p>${p.description}</p>
+        ${p.measurements ? `<p><strong>Замеры:</strong> ${p.measurements}</p>` : ""}
+        ${p.soldOut ? `<p style="color:#ff5555;"><strong>Нет в наличии</strong></p>` : ""}
+        ${colorSwatches}
+        ${p.sizes.length ? `
+          <p style="margin-top:8px;"><strong>Размер:</strong></p>
+          <select id="modalSize">${p.sizes.map(s => `<option value="${s}">${s}</option>`).join("")}</select>
+          <div id="sizeMeasurements" style="margin-top:8px;color:#aaa;"></div>
+        ` : ""}
+        <button class="btn-primary" id="addToCartBtn" style="margin-top:12px;" ${p.soldOut ? "disabled" : ""}>${p.soldOut ? "Нет в наличии" : "В корзину"}</button>
+      </div>
+    </div>
   `;
   openModal("productModal");
 
