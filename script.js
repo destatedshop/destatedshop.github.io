@@ -7,7 +7,6 @@ let isSubmitting = false;
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
 
-// Универсальные функции открытия/закрытия модалок
 function openModal(id) {
   const el = typeof id === "string" ? document.getElementById(id) : id;
   if (el) el.classList.add("open");
@@ -58,7 +57,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const lb = $("#lightbox");
     if (lb) lb.addEventListener("click", () => lb.classList.remove("open"));
 
-    // Клик по фону модалки — закрыть
     $$(".modal").forEach(m => {
       m.addEventListener("click", (e) => {
         if (e.target === m) m.classList.remove("open");
@@ -266,12 +264,11 @@ function openProductModal(id) {
   const images = getProductImages(p);
   const galleryHTML = images.length > 1 ? `
     <div class="product-gallery">
-      <img id="mainProductImage" src="${images[0]}" alt="${p.name}" class="modal-main-img">
-      <div class="gallery-thumbs">
-        ${images.map((src, i) => `<img src="${src}" data-idx="${i}" class="gallery-thumb ${i===0?'active':''}">`).join("")}
+      <div class="gallery-scroller" id="galleryScroller">
+        ${images.map((src, i) => `<img src="${src}" alt="${p.name}" class="modal-main-img" data-idx="${i}">`).join("")}
       </div>
     </div>
-  ` : `<img src="${p.soldOut && p.soldOutImage ? p.soldOutImage : (images[0] || 'images/products/placeholder.svg')}" alt="${p.name}" class="modal-main-img" style="width:100%;border-radius:6px;margin-bottom:12px;">`;
+  ` : `<img src="${(images[0] || 'images/products/placeholder.svg')}" alt="${p.name}" class="modal-main-img" style="width:100%;border-radius:6px;margin-bottom:12px;">`;
 
   const colorSwatches = p.colors.length ? `
     <div class="color-picker">
@@ -309,25 +306,13 @@ function openProductModal(id) {
   `;
   openModal("productModal");
 
-  $$(".modal-main-img, .gallery-thumb").forEach(img => {
+  $$(".modal-main-img").forEach(img => {
     img.style.cursor = "zoom-in";
     img.addEventListener("click", () => {
       $("#lightboxImg").src = img.src;
       $("#lightbox").classList.add("open");
     });
   });
-
-  if (images.length > 1) {
-    const mainImg = $("#mainProductImage");
-    $$(".gallery-thumb").forEach(t => {
-      t.addEventListener("click", (e) => {
-        e.stopPropagation();
-        $$(".gallery-thumb").forEach(x => x.classList.remove("active"));
-        t.classList.add("active");
-        mainImg.src = t.src;
-      });
-    });
-  }
 
   let selectedColor = p.colors.length ? p.colors[0] : "";
   if (p.colors.length) {
