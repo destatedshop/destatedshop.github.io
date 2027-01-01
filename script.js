@@ -264,11 +264,12 @@ function openProductModal(id) {
   const images = getProductImages(p);
   const galleryHTML = images.length > 1 ? `
     <div class="product-gallery">
-      <div class="gallery-scroller" id="galleryScroller">
-        ${images.map((src, i) => `<img src="${src}" alt="${p.name}" class="modal-main-img" data-idx="${i}">`).join("")}
+      <img id="galleryMain" src="${images[0]}" alt="${p.name}" class="gallery-main">
+      <div class="gallery-dots">
+        ${images.map((_, i) => `<button class="gallery-dot ${i === 0 ? "active" : ""}" data-idx="${i}" aria-label="Фото ${i + 1}"></button>`).join("")}
       </div>
     </div>
-  ` : `<img src="${(images[0] || 'images/products/placeholder.svg')}" alt="${p.name}" class="modal-main-img" style="width:100%;border-radius:6px;margin-bottom:12px;">`;
+  ` : `<img src="${(images[0] || 'images/products/placeholder.svg')}" alt="${p.name}" class="gallery-main">`;
 
   const colorSwatches = p.colors.length ? `
     <div class="color-picker">
@@ -306,8 +307,19 @@ function openProductModal(id) {
   `;
   openModal("productModal");
 
-  $$(".modal-main-img").forEach(img => {
-    img.style.cursor = "zoom-in";
+  const mainImg = $("#galleryMain");
+  if (images.length > 1 && mainImg) {
+    $$(".gallery-dot").forEach(dot => {
+      dot.addEventListener("click", () => {
+        const idx = +dot.dataset.idx;
+        mainImg.src = images[idx];
+        $$(".gallery-dot").forEach(d => d.classList.remove("active"));
+        dot.classList.add("active");
+      });
+    });
+  }
+
+  $$(".gallery-main").forEach(img => {
     img.addEventListener("click", () => {
       $("#lightboxImg").src = img.src;
       $("#lightbox").classList.add("open");
