@@ -26,6 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
   updateFavCount();
   initLogoAutoGlitch();
   initLogoSpamScreamer();
+  initVGlitch();
 
   document.addEventListener("click", () => {
     const a1 = document.getElementById("screamAudio");
@@ -149,7 +150,17 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-/* Автоглитч логотипа каждые 7 сек */
+function initVGlitch() {
+  const v = document.getElementById("vglitch");
+  if (!v) return;
+  const run = () => {
+    v.classList.add("active");
+    setTimeout(() => v.classList.remove("active"), 220);
+    setTimeout(run, 20000);
+  };
+  setTimeout(run, 20000);
+}
+
 function initLogoAutoGlitch() {
   const logo = $("#logoLink");
   if (!logo) return;
@@ -159,7 +170,6 @@ function initLogoAutoGlitch() {
   }, 7000);
 }
 
-/* 20 кликов по логотипу → видео-скример */
 function initLogoSpamScreamer() {
   const logo = $("#logoLink");
   const vs = $("#videoScreamer");
@@ -473,7 +483,7 @@ function openProductModal(id) {
         </div>
         <p>${p.description}</p>
         ${p.measurements ? `<p><strong>Замеры:</strong> ${p.measurements}</p>` : ""}
-        ${p.soldOut ? `<p style="color:#ff0033;"><strong>Нет в наличии</strong></p>` : ""}
+        ${p.soldOut ? `<p style="color:#ff5555;"><strong>Нет в наличии</strong></p>` : ""}
         ${colorSwatches}
         ${p.sizes.length ? `
           <p style="margin-top:8px;"><strong>Размер:</strong></p>
