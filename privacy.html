@@ -11,30 +11,37 @@
 </head>
 <body>
 
+<!-- Глитч-вспышка -->
+<div id="pageFlash" class="page-flash"></div>
+<div class="scanlines"></div>
+<div class="vignette"></div>
+
 <header>
   <div class="container header-inner">
     <a href="index.html" class="logo" id="logoLink"><img src="images/logo.png" alt="DESTATED"></a>
 
-    <button class="burger" id="burgerBtn" aria-label="Меню" onclick="document.getElementById('mobileMenu').classList.toggle('open')">
-      <span></span><span></span><span></span>
-    </button>
+    <div class="header-right">
+      <button class="burger" id="burgerBtn" aria-label="Меню" onclick="document.getElementById('mobileMenu').classList.toggle('open')">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
 
     <nav class="desktop-nav">
-      <a href="index.html#catalog">Каталог</a>
+      <a href="index.html#catalog" class="page-link">Каталог</a>
       <span class="nav-sep">|</span>
-      <a href="about.html">О бренде</a>
+      <a href="about.html" class="page-link">О бренде</a>
       <span class="nav-sep">|</span>
       <a href="privacy.html">Политика</a>
       <span class="nav-sep">|</span>
-      <a href="index.html" id="ordersLink">Ваши заказы</a>
+      <a href="index.html" class="page-link" id="ordersLink">Ваши заказы</a>
     </nav>
   </div>
 
   <div class="mobile-menu" id="mobileMenu">
-    <a href="index.html#catalog">Каталог</a>
-    <a href="about.html">О бренде</a>
+    <a href="index.html#catalog" class="page-link">Каталог</a>
+    <a href="about.html" class="page-link">О бренде</a>
     <a href="privacy.html">Политика</a>
-    <a href="index.html" id="ordersLinkMobile">Ваши заказы</a>
+    <a href="index.html" class="page-link">Ваши заказы</a>
   </div>
 </header>
 
@@ -90,11 +97,14 @@
 
 <footer>
   <div class="container footer-inner">
+    <p class="footer-channel">Telegram канал:<br><a href="https://t.me/destated" target="_blank">@destated</a> — подписывайся</p>
+    <div class="footer-line"></div>
     <p>Тех. поддержка</p>
     <p>Telegram: <a href="https://t.me/its_loony" target="_blank">@its_loony</a></p>
     <p>Почта: <a href="mailto:destated.shop@gmail.com">destated.shop@gmail.com</a></p>
   </div>
 </footer>
+
 <script src="script.js"></script>
 </body>
 </html>
