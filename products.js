@@ -55,9 +55,9 @@ const PRODUCTS = [
     measurements: "21х16х7, ремень 130",
     description: "На передней стенке сумки нашита камуфляжная ткань. Череп изображен методом качественной сублимационной печати. Люверсы держатся надежно, отверстия сквозные, но ничего не выпадает.",
     images: [
-      "images/products/bagcamo-t-1-1.jpg",
-      "images/products/bagcamo-t-1-2.jpg",
-      "images/products/bagcamo-t-1-3.jpg"
+      "images/products/bagcamot11.jpg",
+      "images/products/bagcamot12.jpg",
+      "images/products/bagcamot13.jpg"
     ]
   },
   {
