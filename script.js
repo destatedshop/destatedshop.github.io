@@ -162,7 +162,7 @@ function initRevealObserver() {
   els.forEach(el => io.observe(el));
 }
 
-function showScreamer(elementOrSelector, duration = 650) {
+function showScreamer(elementOrSelector, duration = 500) {
   const sc = typeof elementOrSelector === "string"
     ? document.querySelector(elementOrSelector)
     : elementOrSelector;
@@ -394,7 +394,7 @@ let lastTotalShown = 0;
 
 function openCart() {
   if (!cart.length) {
-    showScreamer("#screamerCart", 500);
+    showScreamer("#screamerCart", 450);
   }
 
   const container = $("#cartItems");
