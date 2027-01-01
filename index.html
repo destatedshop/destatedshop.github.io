@@ -12,44 +12,61 @@
 </head>
 <body>
 
+<!-- Глитч-вспышка при переходе -->
+<div id="pageFlash" class="page-flash"></div>
+
+<!-- CRT-скан-линии -->
+<div class="scanlines"></div>
+<!-- Виньетка -->
+<div class="vignette"></div>
+
 <header>
   <div class="container header-inner">
     <a href="#" class="logo" id="logoLink"><img src="images/logo.png" alt="DESTATED"></a>
 
-    <button class="burger" id="burgerBtn" aria-label="Меню" onclick="document.getElementById('mobileMenu').classList.toggle('open')">
-      <span></span><span></span><span></span>
-    </button>
+    <div class="header-right">
+      <button id="cartBtn">Корзина <span id="cartCount">0</span></button>
+      <button class="burger" id="burgerBtn" aria-label="Меню" onclick="document.getElementById('mobileMenu').classList.toggle('open')">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
 
     <nav class="desktop-nav">
       <a href="#catalog">Каталог</a>
       <span class="nav-sep">|</span>
-      <a href="about.html">О бренде</a>
+      <a href="about.html" class="page-link">О бренде</a>
       <span class="nav-sep">|</span>
       <a href="#reviews">Отзывы</a>
       <span class="nav-sep">|</span>
-      <a href="privacy.html">Политика</a>
+      <a href="privacy.html" class="page-link">Политика</a>
       <span class="nav-sep">|</span>
       <a href="#" id="ordersLink">Ваши заказы</a>
     </nav>
-
-    <button id="cartBtn">Корзина <span id="cartCount">0</span></button>
   </div>
 
-  <!-- Мобильное меню -->
   <div class="mobile-menu" id="mobileMenu">
     <a href="#catalog" onclick="document.getElementById('mobileMenu').classList.remove('open')">Каталог</a>
-    <a href="about.html">О бренде</a>
+    <a href="about.html" class="page-link">О бренде</a>
     <a href="#reviews" onclick="document.getElementById('mobileMenu').classList.remove('open')">Отзывы</a>
-    <a href="privacy.html">Политика</a>
+    <a href="privacy.html" class="page-link">Политика</a>
     <a href="#" id="ordersLinkMobile">Ваши заказы</a>
   </div>
 </header>
 
 <section class="banner">
   <div class="container">
-    <h1 class="glitch" data-text="destated - каталог">destated - каталог</h1>
+    <h1 id="bannerTitle" class="glitch-title" data-text="destated - каталог">destated - каталог</h1>
   </div>
 </section>
+
+<!-- Бегущая строка -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span>TG: DESTATED</span><span>•</span><span>OFFICIAL</span><span>•</span><span>CATALOG</span><span>•</span>
+    <span>TG: DESTATED</span><span>•</span><span>OFFICIAL</span><span>•</span><span>CATALOG</span><span>•</span>
+    <span>TG: DESTATED</span><span>•</span><span>OFFICIAL</span><span>•</span><span>CATALOG</span><span>•</span>
+  </div>
+</div>
 
 <main class="container" id="catalog">
   <div class="controls">
@@ -148,6 +165,9 @@
     <button class="modal-close" id="checkoutClose">✕</button>
     <h2>Оформление заказа</h2>
     <form id="orderForm">
+
+      <div class="checkout-summary" id="checkoutSummary"></div>
+
       <input type="text" id="fio" placeholder="ФИО" required>
       <input type="tel" id="phone" placeholder="Телефон" required>
       <input type="email" id="email" placeholder="Email" required>
@@ -188,12 +208,15 @@
 
 <div id="toast" class="toast hidden"></div>
 
+<!-- Скример -->
 <div id="screamer" class="screamer hidden">
   <img src="images/scare.jpg" alt="">
 </div>
 
 <footer>
   <div class="container footer-inner">
+    <p class="footer-channel">Telegram канал:<br><a href="https://t.me/destated" target="_blank">@destated</a> — подписывайся</p>
+    <div class="footer-line"></div>
     <p>Тех. поддержка</p>
     <p>Telegram: <a href="https://t.me/its_loony" target="_blank">@its_loony</a></p>
     <p>Почта: <a href="mailto:destated.shop@gmail.com">destated.shop@gmail.com</a></p>
