@@ -42,7 +42,12 @@ const PRODUCTS = [
     sizes: [],
     measurements: "",
     description: "Браслет состоящий из двух молний. Обшит джинсой 100% хлопок.",
-    images: ["images/products/placeholder.svg"]
+    images: [
+      "images/products/doublezipper1.jpg",
+      "images/products/doublezipper2.jpg",
+      "images/products/doublezipper3.jpg",
+      "images/products/doublezipper4.jpg"
+    ]
   },
   {
     id: 3,
