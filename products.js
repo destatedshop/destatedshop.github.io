@@ -9,9 +9,9 @@ const SITE_CONFIG = {
   telegramBotToken: "9190493542:AAFGtkMDC-oaM42t3HBL8zv1dq6HXRET_i8",
   telegramChatId: "7440454154",
 
-  emailjsServiceId: "service_4l2o0p4",
+  emailjsServiceId: "service_412o0p4",
   emailjsTemplateId: "template_vupz8lp",
-  emailjsPublicKey: "gHwUcmUYtUT_h3N4H"
+  emailjsPublicKey: "gHwUcmJYtUT_h3N4H"
 };
 
 const PRODUCTS = [
@@ -25,7 +25,11 @@ const PRODUCTS = [
     sizes: [],
     measurements: "21х16х7, ремень 130",
     description: 'Все принты выполнены в виде нашивок с качественной сублимационной печатью. Люверсы держатся надежно, отверстия сквозные, но ничего не выпадает.',
-    images: ["images/products/bagdysmorphophobia1.jpg", "images/products/bagdysmorphophobia2.jpg", "images/products/bagdysmorphophobia3.jpg"],
+    images: [
+      "images/products/bagdysmorphophobia1.jpg",
+      "images/products/bagdysmorphophobia2.jpg",
+      "images/products/bagdysmorphophobia3.jpg"
+    ],
     lastOne: false
   },
   {
