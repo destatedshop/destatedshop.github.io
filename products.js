@@ -25,8 +25,8 @@ const PRODUCTS = [
     sizes: [],
     measurements: "21х16х7, ремень 130",
     description: 'Все принты выполнены в виде нашивок с качественной сублимационной печатью. Люверсы держатся надежно, отверстия сквозные, но ничего не выпадает.',
-    image: "images/products/placeholder.svg",
-    lastOne: true
+    image: ["images/products/bagdysmorphophobia1.jpg", "images/products/bagdysmorphophobia2.jpg", "images/products/bagdysmorphophobia3.jpg"],
+    lastOne: false
   },
   {
     id: 2,
