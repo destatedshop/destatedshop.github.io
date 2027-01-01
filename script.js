@@ -264,12 +264,14 @@ function openProductModal(id) {
   const images = getProductImages(p);
   const galleryHTML = images.length > 1 ? `
     <div class="product-gallery">
-      <img id="galleryMain" src="${images[0]}" alt="${p.name}" class="gallery-main">
-      <div class="gallery-dots">
+      <div class="gallery-scroller" id="galleryScroller">
+        ${images.map((src, i) => `<img src="${src}" alt="${p.name}" class="gallery-img" data-idx="${i}">`).join("")}
+      </div>
+      <div class="gallery-dots" id="galleryDots">
         ${images.map((_, i) => `<button class="gallery-dot ${i === 0 ? "active" : ""}" data-idx="${i}" aria-label="Фото ${i + 1}"></button>`).join("")}
       </div>
     </div>
-  ` : `<img src="${(images[0] || 'images/products/placeholder.svg')}" alt="${p.name}" class="gallery-main">`;
+  ` : `<img src="${(images[0] || 'images/products/placeholder.svg')}" alt="${p.name}" class="gallery-img" style="width:100%;max-height:42vh;object-fit:contain;border-radius:6px;margin-bottom:10px;cursor:zoom-in;">`;
 
   const colorSwatches = p.colors.length ? `
     <div class="color-picker">
@@ -290,7 +292,7 @@ function openProductModal(id) {
   $("#modalBody").innerHTML = `
     ${galleryHTML}
     <h2>${p.name}</h2>
-    <p style="font-size:20px;font-weight:bold;margin:8px 0;">
+    <p style="font-size:19px;font-weight:bold;margin:6px 0;">
       ${p.price} ${SITE_CONFIG.currency}
       ${!p.soldOut ? `<span class="product-old-price">${oldPrice} ${SITE_CONFIG.currency}</span>` : ""}
     </p>
@@ -307,19 +309,23 @@ function openProductModal(id) {
   `;
   openModal("productModal");
 
-  const mainImg = $("#galleryMain");
-  if (images.length > 1 && mainImg) {
-    $$(".gallery-dot").forEach(dot => {
+  const scroller = $("#galleryScroller");
+  if (scroller && images.length > 1) {
+    const dots = $$("#galleryDots .gallery-dot");
+    scroller.addEventListener("scroll", () => {
+      const idx = Math.round(scroller.scrollLeft / scroller.clientWidth);
+      dots.forEach((d, i) => d.classList.toggle("active", i === idx));
+    }, { passive: true });
+
+    dots.forEach(dot => {
       dot.addEventListener("click", () => {
         const idx = +dot.dataset.idx;
-        mainImg.src = images[idx];
-        $$(".gallery-dot").forEach(d => d.classList.remove("active"));
-        dot.classList.add("active");
+        scroller.scrollTo({ left: idx * scroller.clientWidth, behavior: "smooth" });
       });
     });
   }
 
-  $$(".gallery-main").forEach(img => {
+  $$(".gallery-img").forEach(img => {
     img.addEventListener("click", () => {
       $("#lightboxImg").src = img.src;
       $("#lightbox").classList.add("open");
