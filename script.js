@@ -2,6 +2,7 @@ const PROXY_URL = "https://destated-proxy.destated-shop.workers.dev";
 
 let cart = JSON.parse(localStorage.getItem("destated_cart") || "[]");
 let orders = JSON.parse(localStorage.getItem("destated_orders") || "[]");
+let favorites = JSON.parse(localStorage.getItem("destated_favorites") || "[]");
 let isSubmitting = false;
 
 const $ = (sel) => document.querySelector(sel);
@@ -22,6 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initPageFlash();
   initBannerTyping();
   initRevealObserver();
+  updateFavCount();
 
   if ($("#productGrid")) {
     renderFilters();
@@ -32,6 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("#searchInput").addEventListener("input", renderProducts);
     $("#sortSelect").addEventListener("change", renderProducts);
     $("#cartBtn").addEventListener("click", openCart);
+    $("#favBtn").addEventListener("click", openFavorites);
     $("#cartClose").addEventListener("click", () => closeModal("cartModal"));
     $("#checkoutClose").addEventListener("click", () => closeModal("checkoutModal"));
     $("#modalClose").addEventListener("click", () => closeModal("productModal"));
@@ -51,8 +54,19 @@ document.addEventListener("DOMContentLoaded", () => {
         openOrders();
       });
     }
+    const favLinkMobile = $("#favLinkMobile");
+    if (favLinkMobile) {
+      favLinkMobile.addEventListener("click", (e) => {
+        e.preventDefault();
+        const menu = document.getElementById("mobileMenu");
+        if (menu) menu.classList.remove("open");
+        openFavorites();
+      });
+    }
     $("#ordersClose").addEventListener("click", () => closeModal("ordersModal"));
     $("#clearOrdersBtn").addEventListener("click", clearOrders);
+    $("#favClose").addEventListener("click", () => closeModal("favModal"));
+    $("#clearFavBtn").addEventListener("click", clearFavorites);
 
     const lb = $("#lightbox");
     if (lb) lb.addEventListener("click", () => lb.classList.remove("open"));
@@ -188,6 +202,79 @@ function showScreamer(elementOrSelector, duration = 500) {
   setTimeout(() => sc.classList.remove("show"), duration);
 }
 
+/* ===== ИЗБРАННОЕ ===== */
+function saveFavorites() {
+  localStorage.setItem("destated_favorites", JSON.stringify(favorites));
+}
+function updateFavCount() {
+  const el = $("#favCount");
+  if (el) el.textContent = favorites.length;
+}
+function isFavorite(id) {
+  return favorites.includes(id);
+}
+function toggleFavorite(id, btn) {
+  const idx = favorites.indexOf(id);
+  if (idx === -1) {
+    favorites.push(id);
+    showToast("Добавлено в избранное");
+  } else {
+    favorites.splice(idx, 1);
+    showToast("Удалено из избранного");
+  }
+  saveFavorites();
+  updateFavCount();
+  if (btn) btn.classList.toggle("active", isFavorite(id));
+  $$(`.card-fav[data-id="${id}"]`).forEach(b => b.classList.toggle("active", isFavorite(id)));
+  $$(`.modal-fav[data-id="${id}"]`).forEach(b => b.classList.toggle("active", isFavorite(id)));
+}
+function openFavorites() {
+  const list = $("#favList");
+  if (!favorites.length) {
+    list.innerHTML = `<div class="cart-empty">В избранном пока пусто.</div>`;
+  } else {
+    list.innerHTML = favorites.map(id => {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return "";
+      const thumb = getProductImages(p)[0] || "images/products/placeholder.svg";
+      return `
+        <div class="cart-item">
+          <img class="cart-thumb" src="${thumb}" alt="${p.name}">
+          <div class="cart-item-info">
+            <div>${p.name}</div>
+            <div>${p.price} ${SITE_CONFIG.currency}</div>
+          </div>
+          <button class="qty-btn fav-to-cart" data-id="${p.id}" title="В корзину">🛒</button>
+          <button class="cart-item-remove fav-remove" data-id="${p.id}">✕</button>
+        </div>`;
+    }).join("");
+
+    $$(".fav-to-cart").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = PRODUCTS.find(x => x.id === +btn.dataset.id);
+        if (!p) return;
+        addToCart(p.id, p.colors[0] || "", p.sizes[0] || "");
+      });
+    });
+    $$(".fav-remove").forEach(btn => {
+      btn.addEventListener("click", () => {
+        toggleFavorite(+btn.dataset.id, null);
+        openFavorites();
+      });
+    });
+  }
+  openModal("favModal");
+}
+function clearFavorites() {
+  if (confirm("Очистить избранное?")) {
+    favorites = [];
+    saveFavorites();
+    updateFavCount();
+    $$(".card-fav").forEach(b => b.classList.remove("active"));
+    openFavorites();
+  }
+}
+
 function renderFilters() {
   const collections = [...new Set(PRODUCTS.map(p => p.collection))];
   $("#collectionsMenu").innerHTML = collections.map(c =>
@@ -221,9 +308,15 @@ function renderProducts() {
     const oldPrice = p.oldPrice || p.price + 500;
     const badge = p.soldOut ? `<span class="badge soldout">НЕТ В НАЛИЧИИ</span>`
       : p.isNew ? `<span class="badge new">НОВИНКА</span>` : "";
+    const favActive = isFavorite(p.id) ? "active" : "";
     return `
     <div class="product-card ${p.soldOut ? "soldout" : ""}" data-id="${p.id}">
       ${badge}
+      <button class="card-fav ${favActive}" data-id="${p.id}" aria-label="В избранное">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 21s-7.5-4.6-9.8-9.2C.7 8.3 2.7 4.5 6.4 4.5c2 0 3.7 1.1 4.6 2.7.9-1.6 2.6-2.7 4.6-2.7 3.7 0 5.7 3.8 4.2 7.3C19.5 16.4 12 21 12 21z"/>
+        </svg>
+      </button>
       <img src="${firstImg}" alt="${p.name}">
       <div class="product-info">
         <div class="product-name">${p.name}</div>
@@ -238,10 +331,20 @@ function renderProducts() {
     </div>`;
   }).join("");
 
+  $$(".card-fav").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleFavorite(+btn.dataset.id, btn);
+    });
+  });
+
   initRevealObserver();
 
   $$(".product-card").forEach(card => {
-    card.addEventListener("click", () => openProductModal(+card.dataset.id));
+    card.addEventListener("click", (e) => {
+      if (e.target.closest(".card-fav")) return;
+      openProductModal(+card.dataset.id);
+    });
   });
 }
 
@@ -288,6 +391,7 @@ function openProductModal(id) {
   ` : "";
 
   const oldPrice = p.oldPrice || p.price + 500;
+  const favActive = isFavorite(p.id) ? "active" : "";
 
   $("#modalBody").innerHTML = `
     <div class="product-modal-layout">
@@ -309,7 +413,10 @@ function openProductModal(id) {
           <select id="modalSize">${p.sizes.map(s => `<option value="${s}">${s}</option>`).join("")}</select>
           <div id="sizeMeasurements" style="margin-top:8px;color:#aaa;"></div>
         ` : ""}
-        <button class="btn-primary" id="addToCartBtn" style="margin-top:12px;" ${p.soldOut ? "disabled" : ""}>${p.soldOut ? "Нет в наличии" : "В корзину"}</button>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <button class="btn-primary" id="addToCartBtn" ${p.soldOut ? "disabled" : ""}>${p.soldOut ? "Нет в наличии" : "В корзину"}</button>
+          <button class="btn-secondary modal-fav ${favActive}" data-id="${p.id}" style="margin-top:0; white-space:nowrap;">♥ В избранное</button>
+        </div>
       </div>
     </div>
   `;
@@ -337,6 +444,13 @@ function openProductModal(id) {
       $("#lightbox").classList.add("open");
     });
   });
+
+  const favBtnModal = $(".modal-fav");
+  if (favBtnModal) {
+    favBtnModal.addEventListener("click", () => {
+      toggleFavorite(p.id, favBtnModal);
+    });
+  }
 
   let selectedColor = p.colors.length ? p.colors[0] : "";
   if (p.colors.length) {
