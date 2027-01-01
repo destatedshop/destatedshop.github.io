@@ -24,19 +24,8 @@ document.addEventListener("DOMContentLoaded", () => {
   initRevealObserver();
   updateFavCount();
   initLogoAutoGlitch();
-  initLogoSpamScreamer();
   initVGlitch();
   initBannerLogoGlitch();
-
-  document.addEventListener("click", () => {
-    const a1 = document.getElementById("screamAudio");
-    const a2 = document.getElementById("screamAudioCart");
-    [a1, a2].forEach(a => {
-      if (a) {
-        a.play().then(() => { a.pause(); a.currentTime = 0; }).catch(() => {});
-      }
-    });
-  }, { once: true });
 
   const catalogBtn = $("#bannerCatalogBtn");
   if (catalogBtn) {
@@ -187,36 +176,6 @@ function initLogoAutoGlitch() {
     logo.classList.add("glitch-auto");
     setTimeout(() => logo.classList.remove("glitch-auto"), 500);
   }, 7000);
-}
-
-function initLogoSpamScreamer() {
-  const logo = $("#logoLink");
-  const vs = $("#videoScreamer");
-  const video = $("#screamerVideo");
-  if (!logo || !vs || !video) return;
-  let clicks = 0;
-  let timer = null;
-
-  logo.addEventListener("click", () => {
-    clicks++;
-    clearTimeout(timer);
-    timer = setTimeout(() => { clicks = 0; }, 3000);
-    if (clicks >= 20) {
-      clicks = 0;
-      const isMobile = window.innerWidth < 768;
-      video.src = isMobile ? "images/scare-video-mobile.mp4" : "images/scare-video.mp4";
-      video.currentTime = 0;
-      video.loop = false;
-      video.muted = false;
-      video.volume = 1;
-      vs.classList.add("show");
-      video.play().catch(() => {});
-    }
-  });
-
-  video.addEventListener("ended", () => {
-    vs.classList.remove("show");
-  });
 }
 
 function initPageFlash() {
