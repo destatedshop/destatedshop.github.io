@@ -15,7 +15,12 @@
 <header>
   <div class="container header-inner">
     <a href="#" class="logo" id="logoLink"><img src="images/logo.png" alt="DESTATED"></a>
-    <nav>
+
+    <button class="burger" id="burgerBtn" aria-label="Меню" onclick="document.getElementById('mobileMenu').classList.toggle('open')">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="desktop-nav">
       <a href="#catalog">Каталог</a>
       <span class="nav-sep">|</span>
       <a href="about.html">О бренде</a>
@@ -26,7 +31,17 @@
       <span class="nav-sep">|</span>
       <a href="#" id="ordersLink">Ваши заказы</a>
     </nav>
+
     <button id="cartBtn">Корзина <span id="cartCount">0</span></button>
+  </div>
+
+  <!-- Мобильное меню -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#catalog" onclick="document.getElementById('mobileMenu').classList.remove('open')">Каталог</a>
+    <a href="about.html">О бренде</a>
+    <a href="#reviews" onclick="document.getElementById('mobileMenu').classList.remove('open')">Отзывы</a>
+    <a href="privacy.html">Политика</a>
+    <a href="#" id="ordersLinkMobile">Ваши заказы</a>
   </div>
 </header>
 
@@ -63,7 +78,6 @@
   <div id="productGrid" class="product-grid"></div>
 </main>
 
-<!-- FAQ -->
 <section class="container faq-section">
   <h2 class="faq-title">FAQ (частые вопросы)</h2>
   <p><strong>1. Как доставляется заказ?</strong><br>
@@ -74,7 +88,6 @@
   Трек-номер придёт на электронную почту, указанную при оформлении заказа. Если письмо не пришло, проверьте папку «Спам» или свяжитесь с поддержкой.</p>
 </section>
 
-<!-- Отзывы -->
 <section class="container reviews-mini-section" id="reviews">
   <h2 class="section-title glitch" data-text="ОТЗЫВЫ">ОТЗЫВЫ</h2>
   <div class="reviews-mini-grid">
@@ -109,7 +122,6 @@
   </div>
 </section>
 
-<!-- Модальное окно товара -->
 <div id="productModal" class="modal hidden">
   <div class="modal-content">
     <button class="modal-close" id="modalClose">✕</button>
@@ -117,12 +129,10 @@
   </div>
 </div>
 
-<!-- Лайтбокс -->
 <div id="lightbox" class="lightbox hidden">
   <img id="lightboxImg" src="" alt="">
 </div>
 
-<!-- Корзина -->
 <div id="cartModal" class="modal hidden">
   <div class="modal-content cart-content">
     <button class="modal-close" id="cartClose">✕</button>
@@ -133,7 +143,6 @@
   </div>
 </div>
 
-<!-- Форма заказа -->
 <div id="checkoutModal" class="modal hidden">
   <div class="modal-content">
     <button class="modal-close" id="checkoutClose">✕</button>
@@ -160,7 +169,6 @@
   </div>
 </div>
 
-<!-- Экран успеха -->
 <div id="successModal" class="modal hidden">
   <div class="modal-content success-content">
     <h2 class="glitch" data-text="СПАСИБО ЗА ПОКУПКУ!">СПАСИБО ЗА ПОКУПКУ!</h2>
@@ -169,7 +177,6 @@
   </div>
 </div>
 
-<!-- Ваши заказы -->
 <div id="ordersModal" class="modal hidden">
   <div class="modal-content">
     <button class="modal-close" id="ordersClose">✕</button>
@@ -179,10 +186,8 @@
   </div>
 </div>
 
-<!-- Всплывающее уведомление -->
 <div id="toast" class="toast hidden"></div>
 
-<!-- Скример -->
 <div id="screamer" class="screamer hidden">
   <img src="images/scare.jpg" alt="">
 </div>
