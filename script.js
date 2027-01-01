@@ -10,6 +10,10 @@ const $$ = (sel) => document.querySelectorAll(sel);
 document.addEventListener("DOMContentLoaded", () => {
   if (window.emailjs) emailjs.init(SITE_CONFIG.emailjsPublicKey);
 
+  initPageFlash();
+  initBannerTyping();
+  initRevealObserver();
+
   if ($("#productGrid")) {
     renderFilters();
     renderProducts();
@@ -33,7 +37,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (ordersLinkMobile) {
       ordersLinkMobile.addEventListener("click", (e) => {
         e.preventDefault();
-        document.getElementById("mobileMenu").classList.remove("open");
+        const menu = document.getElementById("mobileMenu");
+        if (menu) menu.classList.remove("open");
         openOrders();
       });
     }
@@ -72,14 +77,19 @@ document.addEventListener("DOMContentLoaded", () => {
       if (screamerShown) return;
       if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 20) {
         screamerShown = true;
-        const sc = $("#screamer");
-        sc.classList.remove("hidden");
-        sc.classList.add("show");
-        setTimeout(() => {
-          sc.classList.remove("show");
-          setTimeout(() => sc.classList.add("hidden"), 200);
-        }, 650);
+        showScreamer(650);
       }
+    });
+  }
+
+  // Глитч бургера при клике
+  const burger = $("#burgerBtn");
+  if (burger) {
+    burger.addEventListener("click", () => {
+      burger.classList.remove("glitching");
+      void burger.offsetWidth;
+      burger.classList.add("glitching");
+      setTimeout(() => burger.classList.remove("glitching"), 400);
     });
   }
 
@@ -95,6 +105,77 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
+/* ===== ГЛИТЧ-ВСПЫШКА ПРИ ПЕРЕХОДЕ ===== */
+function initPageFlash() {
+  const flash = $("#pageFlash");
+  if (!flash) return;
+  document.querySelectorAll("a.page-link").forEach(a => {
+    a.addEventListener("click", (e) => {
+      const href = a.getAttribute("href");
+      if (!href || href.startsWith("#")) return;
+      e.preventDefault();
+      flash.classList.remove("flash");
+      void flash.offsetWidth;
+      flash.classList.add("flash");
+      setTimeout(() => { window.location.href = href; }, 170);
+    });
+  });
+}
+
+/* ===== ПЕЧАТАЮЩИЙСЯ ЗАГОЛОВОК + АВТО-ГЛИТЧ ===== */
+function initBannerTyping() {
+  const title = $("#bannerTitle");
+  if (!title) return;
+  const full = title.getAttribute("data-text") || title.textContent;
+  title.textContent = "";
+  let i = 0;
+  const typeTimer = setInterval(() => {
+    title.textContent = full.slice(0, ++i);
+    if (i >= full.length) {
+      clearInterval(typeTimer);
+      title.setAttribute("data-text", full);
+      // авто-глитч каждые 6 секунд
+      setInterval(() => {
+        title.classList.add("glitching");
+        setTimeout(() => title.classList.remove("glitching"), 500);
+      }, 6000);
+    }
+  }, 55);
+}
+
+/* ===== ПЛАВНОЕ ПОЯВЛЕНИЕ ПРИ СКРОЛЛЕ ===== */
+function initRevealObserver() {
+  const els = $$(".product-card, .review-card");
+  if (!els.length) return;
+  if (!("IntersectionObserver" in window)) {
+    els.forEach(el => el.classList.add("reveal"));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("reveal");
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  els.forEach(el => io.observe(el));
+}
+
+/* ===== СКРИМЕР ===== */
+function showScreamer(duration = 650) {
+  const sc = $("#screamer");
+  if (!sc) return;
+  sc.classList.remove("hidden");
+  sc.classList.add("show");
+  if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
+  setTimeout(() => {
+    sc.classList.remove("show");
+    setTimeout(() => sc.classList.add("hidden"), 200);
+  }, duration);
+}
+
+/* ===== ФИЛЬТРЫ ===== */
 function renderFilters() {
   const collections = [...new Set(PRODUCTS.map(p => p.collection))];
   $("#collectionsMenu").innerHTML = collections.map(c =>
@@ -126,8 +207,8 @@ function renderProducts() {
   $("#productGrid").innerHTML = list.map(p => {
     const firstImg = p.soldOut && p.soldOutImage ? p.soldOutImage : (getProductImages(p)[0] || "images/products/placeholder.svg");
     const oldPrice = p.oldPrice || p.price + 500;
+    // lastOne убран намеренно
     const badge = p.soldOut ? `<span class="badge soldout">НЕТ В НАЛИЧИИ</span>`
-      : p.lastOne ? `<span class="badge last">ПОСЛЕДНИЙ ЭКЗЕМПЛЯР</span>`
       : p.isNew ? `<span class="badge new">НОВИНКА</span>` : "";
     return `
     <div class="product-card ${p.soldOut ? "soldout" : ""}" data-id="${p.id}">
@@ -145,6 +226,9 @@ function renderProducts() {
       </div>
     </div>`;
   }).join("");
+
+  // перезапуск observer для новых карточек
+  initRevealObserver();
 
   $$(".product-card").forEach(card => {
     card.addEventListener("click", () => openProductModal(+card.dataset.id));
@@ -290,12 +374,39 @@ function updateCartCount() {
   if (el) el.textContent = cart.reduce((s, i) => s + i.qty, 0);
 }
 
+function calcTotal() {
+  return cart.reduce((s, i) => {
+    const p = PRODUCTS.find(x => x.id === i.id);
+    return s + p.price * i.qty;
+  }, 0);
+}
+
+/* ===== АНИМИРОВАННЫЙ ПЕРЕСЧЁТ СУММЫ ===== */
+function animateNumber(el, from, to, duration = 350) {
+  const start = performance.now();
+  function tick(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const val = Math.round(from + (to - from) * t);
+    el.textContent = `Итого: ${val} ${SITE_CONFIG.currency}`;
+    if (t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+let lastTotalShown = 0;
+
 function openCart() {
+  // Пустая корзина → скример каждый раз
+  if (!cart.length) {
+    showScreamer(600);
+  }
+
   const container = $("#cartItems");
   if (!cart.length) {
-    container.innerHTML = "<p>Корзина пуста.</p>";
+    container.innerHTML = `<div class="cart-empty">Корзина пуста.</div>`;
     $("#cartTotal").textContent = "";
     $("#checkoutBtn").style.display = "none";
+    lastTotalShown = 0;
   } else {
     $("#checkoutBtn").style.display = "block";
     container.innerHTML = cart.map((item, idx) => {
@@ -308,10 +419,31 @@ function openCart() {
           <div class="cart-item-info">
             <div>${p.name} ${opts ? `(${opts})` : ""}</div>
             <div>${p.price} ${SITE_CONFIG.currency} × ${item.qty}</div>
+            <div class="cart-qty">
+              <button class="qty-btn" data-idx="${idx}" data-action="minus">−</button>
+              <span>${item.qty}</span>
+              <button class="qty-btn" data-idx="${idx}" data-action="plus">+</button>
+            </div>
           </div>
           <button data-idx="${idx}" class="cart-item-remove remove-item">✕</button>
         </div>`;
     }).join("");
+
+    $$(".qty-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const idx = +btn.dataset.idx;
+        const action = btn.dataset.action;
+        if (action === "plus") cart[idx].qty++;
+        if (action === "minus") {
+          cart[idx].qty--;
+          if (cart[idx].qty <= 0) cart.splice(idx, 1);
+        }
+        saveCart();
+        updateCartCount();
+        openCart();
+      });
+    });
+
     $$(".remove-item").forEach(btn => {
       btn.addEventListener("click", () => {
         if (confirm("Удалить товар из корзины?")) {
@@ -322,11 +454,11 @@ function openCart() {
         }
       });
     });
-    const total = cart.reduce((s, i) => {
-      const p = PRODUCTS.find(x => x.id === i.id);
-      return s + p.price * i.qty;
-    }, 0);
-    $("#cartTotal").textContent = `Итого: ${total} ${SITE_CONFIG.currency}`;
+
+    const total = calcTotal();
+    const totalEl = $("#cartTotal");
+    animateNumber(totalEl, lastTotalShown, total);
+    lastTotalShown = total;
   }
   $("#cartModal").classList.remove("hidden");
 }
@@ -334,8 +466,25 @@ function openCart() {
 function openCheckout() {
   if (!cart.length) return;
   $("#cartModal").classList.add("hidden");
+  renderCheckoutSummary();
   $("#checkoutModal").classList.remove("hidden");
   validateForm();
+}
+
+/* ===== СВОДКА В ФОРМЕ ЗАКАЗА ===== */
+function renderCheckoutSummary() {
+  const box = $("#checkoutSummary");
+  if (!box) return;
+  const rows = cart.map(item => {
+    const p = PRODUCTS.find(x => x.id === item.id);
+    const opts = [item.color, item.size].filter(Boolean).join(", ");
+    return `<div class="cs-row"><span>${p.name}${opts ? ` (${opts})` : ""} × ${item.qty}</span><span>${p.price * item.qty} ${SITE_CONFIG.currency}</span></div>`;
+  }).join("");
+  const total = calcTotal();
+  box.innerHTML = `
+    ${rows}
+    <div class="cs-row cs-total"><span>К оплате</span><span>${total} ${SITE_CONFIG.currency}</span></div>
+  `;
 }
 
 function validateForm() {
@@ -414,10 +563,7 @@ async function submitOrder(e) {
     return `${i+1}. ${p.name}${optsStr} × ${item.qty} = ${p.price * item.qty} руб.`;
   }).join("\n");
 
-  const total = cart.reduce((s, i) => {
-    const p = PRODUCTS.find(x => x.id === i.id);
-    return s + p.price * i.qty;
-  }, 0);
+  const total = calcTotal();
 
   const orderText =
 `Заказ #${orderId} DESTATED
