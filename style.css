@@ -56,7 +56,6 @@ a { color: #fff; text-decoration: none; }
 @keyframes tvRoll { 0% { top: -20%; } 100% { top: 110%; } }
 @keyframes tvFlicker { 0% { opacity: .55; } 25% { opacity: .52; } 50% { opacity: .57; } 75% { opacity: .53; } 100% { opacity: .55; } }
 
-/* Белый вертикальный глитч каждые 20 сек */
 .vglitch {
   position: fixed; inset: 0; pointer-events: none; z-index: 94; opacity: 0;
   background: repeating-linear-gradient(90deg, rgba(255,255,255,.14) 0px, rgba(255,255,255,.14) 2px, transparent 2px, transparent 7px);
@@ -166,7 +165,7 @@ header { border-bottom: 1px solid #2a2a2a; padding: 12px 0; position: sticky; to
 .mobile-menu a:hover { color: #fff; text-shadow: 0 0 8px #fff; }
 .mobile-menu a:last-child { border-bottom: none; }
 
-/* ===== БАННЕР С ВИДЕО + ЛОГОТИП ===== */
+/* ===== БАННЕР С ВИДЕО ===== */
 .banner {
   position: relative;
   width: 100%;
@@ -193,18 +192,21 @@ header { border-bottom: 1px solid #2a2a2a; padding: 12px 0; position: sticky; to
   z-index: 1;
   pointer-events: none;
 }
-.banner-logo-wrap {
+.banner-content {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   z-index: 2;
-  padding: 0 5%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 8%;
+  gap: 18px;
+  text-align: center;
 }
 .banner-logo {
   max-width: 70%;
-  max-height: 60%;
+  max-height: 52%;
   width: auto;
   height: auto;
   display: block;
@@ -224,6 +226,46 @@ header { border-bottom: 1px solid #2a2a2a; padding: 12px 0; position: sticky; to
   60% { filter: drop-shadow(3px 0 #fff) drop-shadow(-3px 0 #fff); transform: translate(-2px, 1px) scale(1.01); }
   80% { filter: drop-shadow(-2px 0 #fff) drop-shadow(2px 0 #fff); transform: translate(2px, 0) scale(1); }
   100% { filter: none; transform: translate(0, 0) scale(1); }
+}
+
+/* Надпись «каталог» + стрелка вниз */
+.banner-catalog-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 22px;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,.5);
+  color: #fff;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 16px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background .25s, color .25s, box-shadow .25s, transform .25s;
+  animation: catalogPulse 2.4s ease-in-out infinite;
+}
+.banner-catalog-btn:hover {
+  background: #fff;
+  color: #0d0d0d;
+  box-shadow: 0 0 22px rgba(255,255,255,.7);
+  transform: scale(1.04);
+  animation: none;
+}
+.banner-catalog-text { display: inline-block; }
+.banner-catalog-arrow {
+  display: inline-block;
+  font-size: 18px;
+  animation: arrowBounce 1.6s ease-in-out infinite;
+}
+@keyframes arrowBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+@keyframes catalogPulse {
+  0%, 100% { box-shadow: 0 0 0 rgba(255,255,255,0); }
+  50% { box-shadow: 0 0 16px rgba(255,255,255,.35); }
 }
 
 .faq-section { padding: 20px 16px 0; color: #8f8f8f; font-size: 14px; }
@@ -483,7 +525,10 @@ footer a:hover { color: #fff; text-shadow: 0 0 8px #fff; }
   .burger span { width: 22px; }
 
   .banner { aspect-ratio: 4 / 3; min-height: 220px; max-height: 55vh; }
-  .banner-logo { max-width: 80%; max-height: 55%; }
+  .banner-content { padding-top: 6%; gap: 12px; }
+  .banner-logo { max-width: 80%; max-height: 48%; }
+  .banner-catalog-btn { font-size: 13px; padding: 8px 16px; letter-spacing: 3px; gap: 8px; }
+  .banner-catalog-arrow { font-size: 15px; }
 
   .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .product-name { font-size: 13px; }
