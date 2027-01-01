@@ -77,12 +77,11 @@ document.addEventListener("DOMContentLoaded", () => {
       if (screamerShown) return;
       if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 20) {
         screamerShown = true;
-        showScreamer(650);
+        showScreamer("#screamer", 650);
       }
     });
   }
 
-  // Глитч бургера при клике
   const burger = $("#burgerBtn");
   if (burger) {
     burger.addEventListener("click", () => {
@@ -105,7 +104,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-/* ===== ГЛИТЧ-ВСПЫШКА ПРИ ПЕРЕХОДЕ ===== */
 function initPageFlash() {
   const flash = $("#pageFlash");
   if (!flash) return;
@@ -122,7 +120,6 @@ function initPageFlash() {
   });
 }
 
-/* ===== ПЕЧАТАЮЩИЙСЯ ЗАГОЛОВОК + АВТО-ГЛИТЧ ===== */
 function initBannerTyping() {
   const title = $("#bannerTitle");
   if (!title) return;
@@ -134,7 +131,6 @@ function initBannerTyping() {
     if (i >= full.length) {
       clearInterval(typeTimer);
       title.setAttribute("data-text", full);
-      // авто-глитч каждые 6 секунд
       setInterval(() => {
         title.classList.add("glitching");
         setTimeout(() => title.classList.remove("glitching"), 500);
@@ -143,7 +139,6 @@ function initBannerTyping() {
   }, 55);
 }
 
-/* ===== ПЛАВНОЕ ПОЯВЛЕНИЕ ПРИ СКРОЛЛЕ ===== */
 function initRevealObserver() {
   const els = $$(".product-card, .review-card");
   if (!els.length) return;
@@ -162,9 +157,10 @@ function initRevealObserver() {
   els.forEach(el => io.observe(el));
 }
 
-/* ===== СКРИМЕР ===== */
-function showScreamer(duration = 650) {
-  const sc = $("#screamer");
+function showScreamer(elementOrSelector, duration = 650) {
+  const sc = typeof elementOrSelector === "string"
+    ? document.querySelector(elementOrSelector)
+    : elementOrSelector;
   if (!sc) return;
   sc.classList.remove("hidden");
   sc.classList.add("show");
@@ -175,7 +171,6 @@ function showScreamer(duration = 650) {
   }, duration);
 }
 
-/* ===== ФИЛЬТРЫ ===== */
 function renderFilters() {
   const collections = [...new Set(PRODUCTS.map(p => p.collection))];
   $("#collectionsMenu").innerHTML = collections.map(c =>
@@ -207,7 +202,6 @@ function renderProducts() {
   $("#productGrid").innerHTML = list.map(p => {
     const firstImg = p.soldOut && p.soldOutImage ? p.soldOutImage : (getProductImages(p)[0] || "images/products/placeholder.svg");
     const oldPrice = p.oldPrice || p.price + 500;
-    // lastOne убран намеренно
     const badge = p.soldOut ? `<span class="badge soldout">НЕТ В НАЛИЧИИ</span>`
       : p.isNew ? `<span class="badge new">НОВИНКА</span>` : "";
     return `
@@ -227,7 +221,6 @@ function renderProducts() {
     </div>`;
   }).join("");
 
-  // перезапуск observer для новых карточек
   initRevealObserver();
 
   $$(".product-card").forEach(card => {
@@ -381,7 +374,6 @@ function calcTotal() {
   }, 0);
 }
 
-/* ===== АНИМИРОВАННЫЙ ПЕРЕСЧЁТ СУММЫ ===== */
 function animateNumber(el, from, to, duration = 350) {
   const start = performance.now();
   function tick(now) {
@@ -396,9 +388,8 @@ function animateNumber(el, from, to, duration = 350) {
 let lastTotalShown = 0;
 
 function openCart() {
-  // Пустая корзина → скример каждый раз
   if (!cart.length) {
-    showScreamer(600);
+    showScreamer("#screamerCart", 600);
   }
 
   const container = $("#cartItems");
@@ -471,7 +462,6 @@ function openCheckout() {
   validateForm();
 }
 
-/* ===== СВОДКА В ФОРМЕ ЗАКАЗА ===== */
 function renderCheckoutSummary() {
   const box = $("#checkoutSummary");
   if (!box) return;
