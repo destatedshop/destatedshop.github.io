@@ -21,12 +21,12 @@ document.addEventListener("DOMContentLoaded", () => {
   if (window.emailjs) emailjs.init(SITE_CONFIG.emailjsPublicKey);
 
   initPageFlash();
-  initBannerTyping();
   initRevealObserver();
   updateFavCount();
   initLogoAutoGlitch();
   initLogoSpamScreamer();
   initVGlitch();
+  initBannerLogoGlitch();
 
   document.addEventListener("click", () => {
     const a1 = document.getElementById("screamAudio");
@@ -150,6 +150,19 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
+/* Глитч для логотипа баннера: каждые 5 сек + по клику */
+function initBannerLogoGlitch() {
+  const logo = $("#bannerLogo");
+  if (!logo) return;
+  const trigger = () => {
+    logo.classList.add("glitching");
+    setTimeout(() => logo.classList.remove("glitching"), 400);
+  };
+  logo.addEventListener("click", trigger);
+  setInterval(trigger, 5000);
+}
+
+/* Вертикальный белый глитч каждые 20 сек */
 function initVGlitch() {
   const v = document.getElementById("vglitch");
   if (!v) return;
@@ -161,6 +174,7 @@ function initVGlitch() {
   setTimeout(run, 20000);
 }
 
+/* Автоглитч логотипа в шапке каждые 7 сек */
 function initLogoAutoGlitch() {
   const logo = $("#logoLink");
   if (!logo) return;
@@ -170,6 +184,7 @@ function initLogoAutoGlitch() {
   }, 7000);
 }
 
+/* 20 кликов по логотипу → видео-скример до конца */
 function initLogoSpamScreamer() {
   const logo = $("#logoLink");
   const vs = $("#videoScreamer");
@@ -187,16 +202,16 @@ function initLogoSpamScreamer() {
       const isMobile = window.innerWidth < 768;
       video.src = isMobile ? "images/scare-video-mobile.mp4" : "images/scare-video.mp4";
       video.currentTime = 0;
+      video.loop = false;
+      video.muted = false;
+      video.volume = 1;
       vs.classList.add("show");
       video.play().catch(() => {});
-      const a = document.getElementById("screamAudio");
-      if (a) { a.currentTime = 0; a.volume = 1; a.play().catch(() => {}); }
-      setTimeout(() => {
-        vs.classList.remove("show");
-        video.pause();
-        video.currentTime = 0;
-      }, 2500);
     }
+  });
+
+  video.addEventListener("ended", () => {
+    vs.classList.remove("show");
   });
 }
 
@@ -214,27 +229,6 @@ function initPageFlash() {
       setTimeout(() => { window.location.href = href; }, 170);
     });
   });
-}
-
-function initBannerTyping() {
-  const title = $("#bannerTitle");
-  if (!title) return;
-  const full = title.getAttribute("data-text") || title.textContent;
-  title.textContent = "";
-  let i = 0;
-  const triggerGlitch = () => {
-    title.classList.add("glitching");
-    setTimeout(() => title.classList.remove("glitching"), 500);
-  };
-  title.addEventListener("click", triggerGlitch);
-  const typeTimer = setInterval(() => {
-    title.textContent = full.slice(0, ++i);
-    if (i >= full.length) {
-      clearInterval(typeTimer);
-      title.setAttribute("data-text", full);
-      setInterval(triggerGlitch, 5000);
-    }
-  }, 55);
 }
 
 function initRevealObserver() {
