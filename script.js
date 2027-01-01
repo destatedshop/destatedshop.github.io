@@ -29,6 +29,14 @@ document.addEventListener("DOMContentLoaded", () => {
     $("#orderForm").addEventListener("submit", submitOrder);
 
     $("#ordersLink").addEventListener("click", (e) => { e.preventDefault(); openOrders(); });
+    const ordersLinkMobile = $("#ordersLinkMobile");
+    if (ordersLinkMobile) {
+      ordersLinkMobile.addEventListener("click", (e) => {
+        e.preventDefault();
+        document.getElementById("mobileMenu").classList.remove("open");
+        openOrders();
+      });
+    }
     $("#ordersClose").addEventListener("click", () => $("#ordersModal").classList.add("hidden"));
     $("#clearOrdersBtn").addEventListener("click", clearOrders);
 
@@ -470,8 +478,8 @@ ${SITE_CONFIG.cardNumber}
   $("#submitOrderBtn").textContent = "Отправка...";
 
   try {
-    await sendTelegram(orderText);
     await sendTelegramFile(file, `Чек перевода по заказу #${orderId}`);
+    await sendTelegram(orderText);
     await sendTelegram(receiptText);
 
     if (window.emailjs && SITE_CONFIG.emailjsServiceId && !SITE_CONFIG.emailjsServiceId.includes("ВСТАВЬТЕ")) {
