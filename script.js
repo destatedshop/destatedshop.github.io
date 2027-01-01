@@ -73,13 +73,17 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     let screamerShown = false;
-    window.addEventListener("scroll", () => {
+    const checkBottom = () => {
       if (screamerShown) return;
-      if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 20) {
+      const doc = document.documentElement;
+      const nearBottom = window.innerHeight + window.scrollY >= doc.scrollHeight - 60;
+      if (nearBottom) {
         screamerShown = true;
         showScreamer("#screamer", 650);
       }
-    });
+    };
+    window.addEventListener("scroll", checkBottom, { passive: true });
+    window.addEventListener("touchmove", checkBottom, { passive: true });
   }
 
   const burger = $("#burgerBtn");
@@ -167,12 +171,10 @@ function showScreamer(elementOrSelector, duration = 500) {
     ? document.querySelector(elementOrSelector)
     : elementOrSelector;
   if (!sc) return;
-  sc.classList.remove("hidden");
   sc.classList.add("show");
   if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
   setTimeout(() => {
     sc.classList.remove("show");
-    setTimeout(() => sc.classList.add("hidden"), 150);
   }, duration);
 }
 
