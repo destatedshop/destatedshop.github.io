@@ -120,21 +120,27 @@ function initPageFlash() {
   });
 }
 
+/* Заголовок: печатается, затем глитч каждые 5 сек + по клику */
 function initBannerTyping() {
   const title = $("#bannerTitle");
   if (!title) return;
   const full = title.getAttribute("data-text") || title.textContent;
   title.textContent = "";
   let i = 0;
+
+  const triggerGlitch = () => {
+    title.classList.add("glitching");
+    setTimeout(() => title.classList.remove("glitching"), 500);
+  };
+
+  title.addEventListener("click", triggerGlitch);
+
   const typeTimer = setInterval(() => {
     title.textContent = full.slice(0, ++i);
     if (i >= full.length) {
       clearInterval(typeTimer);
       title.setAttribute("data-text", full);
-      setInterval(() => {
-        title.classList.add("glitching");
-        setTimeout(() => title.classList.remove("glitching"), 500);
-      }, 6000);
+      setInterval(triggerGlitch, 5000);
     }
   }, 55);
 }
