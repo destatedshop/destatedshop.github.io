@@ -6,6 +6,7 @@ const SITE_CONFIG = {
   cardNumber: "2200 1536 4374 4544",
   currency: "руб.",
 
+  // ⚠️ Перевыпусти токен через @BotFather, если он уже светился в чате/скринах
   telegramBotToken: "9190493542:AAFGtkMDC-oaM42t3HBL8zv1dq6HXRET_i8",
   telegramChatId: "7440454154",
 
@@ -29,8 +30,7 @@ const PRODUCTS = [
       "images/products/bagdysmorphophobia1.jpg",
       "images/products/bagdysmorphophobia2.jpg",
       "images/products/bagdysmorphophobia3.jpg"
-    ],
-    lastOne: false
+    ]
   },
   {
     id: 2,
@@ -42,7 +42,7 @@ const PRODUCTS = [
     sizes: [],
     measurements: "",
     description: "Браслет состоящий из двух молний. Обшит джинсой 100% хлопок.",
-    image: "images/products/placeholder.svg"
+    images: ["images/products/placeholder.svg"]
   },
   {
     id: 3,
@@ -55,9 +55,10 @@ const PRODUCTS = [
     measurements: "21х16х7, ремень 130",
     description: "На передней стенке сумки нашита камуфляжная ткань. Череп изображен методом качественной сублимационной печати. Люверсы держатся надежно, отверстия сквозные, но ничего не выпадает.",
     images: [
-      "images/products/bagcamo t-11",
-      "images/products/bagcamo t-12",
-      "images/products/bagcamo t-13"
+      "images/products/bagcamo-t-1-1.jpg",
+      "images/products/bagcamo-t-1-2.jpg",
+      "images/products/bagcamo-t-1-3.jpg"
+    ]
   },
   {
     id: 4,
@@ -69,7 +70,7 @@ const PRODUCTS = [
     sizes: [],
     measurements: "21х16х7, ремень 130",
     description: "Шнурки не снимаются. Люверсы держатся надежно, отверстия сквозные, но ничего не выпадает.",
-    image: "images/products/placeholder.svg"
+    images: ["images/products/placeholder.svg"]
   },
   {
     id: 5,
@@ -81,7 +82,7 @@ const PRODUCTS = [
     sizes: [],
     measurements: "",
     description: "Шипы надежно крепятся болтами. Люверсы держатся надежно, отверстия сквозные, но ничего не выпадает.",
-    image: "images/products/placeholder.svg"
+    images: ["images/products/placeholder.svg"]
   },
   {
     id: 6,
@@ -93,7 +94,7 @@ const PRODUCTS = [
     sizes: [],
     measurements: "21х16х7, ремень 130",
     description: "Люверсы держатся надежно, отверстия сквозные, но ничего не выпадает.",
-    image: "images/products/placeholder.svg"
+    images: ["images/products/placeholder.svg"]
   },
   {
     id: 7,
@@ -105,7 +106,7 @@ const PRODUCTS = [
     sizes: [],
     measurements: "",
     description: "Все надписи выполнены качественными машинными вышивками.",
-    image: "images/products/placeholder.svg"
+    images: ["images/products/placeholder.svg"]
   },
   {
     id: 8,
@@ -117,7 +118,7 @@ const PRODUCTS = [
     sizes: [],
     measurements: "",
     description: "В набор входит: 3 наклейки, подарочный сертификат, 1 значок.",
-    image: "images/products/placeholder.svg"
+    images: ["images/products/placeholder.svg"]
   },
   {
     id: 9,
@@ -129,7 +130,7 @@ const PRODUCTS = [
     sizes: [],
     measurements: "",
     description: "В набор входит: 2 маленьких тега destated и wertoz, 2 больших граффити destated и wertoz.",
-    image: "images/products/placeholder.svg"
+    images: ["images/products/placeholder.svg"]
   },
   {
     id: 10,
@@ -141,7 +142,7 @@ const PRODUCTS = [
     sizes: [],
     measurements: "",
     description: "Браслет состоящий из одной молнии. Обшит джинсой 100% хлопок.",
-    image: "images/products/placeholder.svg"
+    images: ["images/products/placeholder.svg"]
   }
 ];
 
