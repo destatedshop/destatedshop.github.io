@@ -25,6 +25,17 @@ document.addEventListener("DOMContentLoaded", () => {
   initRevealObserver();
   updateFavCount();
 
+  // Разблокировка звука при первом клике/тапе
+  document.addEventListener("click", () => {
+    const a1 = document.getElementById("screamAudio");
+    const a2 = document.getElementById("screamAudioCart");
+    [a1, a2].forEach(a => {
+      if (a) {
+        a.play().then(() => { a.pause(); a.currentTime = 0; }).catch(() => {});
+      }
+    });
+  }, { once: true });
+
   if ($("#productGrid")) {
     renderFilters();
     renderProducts();
@@ -108,7 +119,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const nearBottom = window.innerHeight + window.scrollY >= doc.scrollHeight - 60;
       if (nearBottom) {
         screamerShown = true;
-        showScreamer("#screamer", 650);
+        showScreamer("#screamer", 650, "screamAudio");
       }
     };
     window.addEventListener("scroll", checkBottom, { passive: true });
@@ -192,17 +203,26 @@ function initRevealObserver() {
   els.forEach(el => io.observe(el));
 }
 
-function showScreamer(elementOrSelector, duration = 500) {
+function showScreamer(elementOrSelector, duration = 500, audioId = "screamAudio") {
   const sc = typeof elementOrSelector === "string"
     ? document.querySelector(elementOrSelector)
     : elementOrSelector;
   if (!sc) return;
+
+  const audio = document.getElementById(audioId);
+  if (audio) {
+    try {
+      audio.currentTime = 0;
+      audio.volume = 0.8;
+      audio.play().catch(() => {});
+    } catch (e) {}
+  }
+
   sc.classList.add("show");
   if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
   setTimeout(() => sc.classList.remove("show"), duration);
 }
 
-/* ===== ИЗБРАННОЕ ===== */
 function saveFavorites() {
   localStorage.setItem("destated_favorites", JSON.stringify(favorites));
 }
@@ -531,7 +551,7 @@ let lastTotalShown = 0;
 
 function openCart() {
   if (!cart.length) {
-    showScreamer("#screamerCart", 450);
+    showScreamer("#screamerCart", 450, "screamAudioCart");
   }
 
   const container = $("#cartItems");
