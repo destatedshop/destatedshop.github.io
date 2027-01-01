@@ -1,4 +1,4 @@
-const PROXY_URL = "https://destatedshop-github-io.destated-shop.workers.dev";
+const PROXY_URL = "https://destated-proxy.destated-shop.workers.dev/";
 
 let cart = JSON.parse(localStorage.getItem("destated_cart") || "[]");
 let orders = JSON.parse(localStorage.getItem("destated_orders") || "[]");
