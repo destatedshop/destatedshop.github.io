@@ -12,7 +12,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   initPageFlash();
   initBannerTyping();
-  initMarqueeGlitch();
   initRevealObserver();
 
   if ($("#productGrid")) {
@@ -143,17 +142,6 @@ function initBannerTyping() {
       setInterval(triggerGlitch, 5000);
     }
   }, 55);
-}
-
-function initMarqueeGlitch() {
-  const track = document.querySelector(".marquee-track");
-  if (!track) return;
-  const trigger = () => {
-    track.classList.add("glitching");
-    setTimeout(() => track.classList.remove("glitching"), 450);
-  };
-  trigger();
-  setInterval(trigger, 2600);
 }
 
 function initRevealObserver() {
