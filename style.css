@@ -218,14 +218,22 @@ nav a:hover, .desktop-nav a:hover { color: #fff; text-shadow: 0 0 8px #fff; }
 }
 .mobile-menu a:last-child { border-bottom: none; }
 
-/* Баннер */
+/* Баннер — компактный */
 .banner {
-  position: relative; background: #111 url('images/banner.jpg') center/cover no-repeat;
-  border-bottom: 1px solid #2a2a2a; padding: 100px 0; text-align: center;
+  position: relative;
+  background: #111 url('images/banner.jpg') center/cover no-repeat;
+  border-bottom: 1px solid #2a2a2a;
+  padding: 45px 0;
+  text-align: center;
 }
 .banner::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.55); }
 .banner .container { position: relative; z-index: 1; }
-.banner h1 { font-size: 36px; letter-spacing: 3px; text-shadow: 0 2px 12px rgba(0,0,0,.8); min-height: 1.2em; }
+.banner h1 {
+  font-size: 30px;
+  letter-spacing: 3px;
+  text-shadow: 0 2px 12px rgba(0,0,0,.8);
+  min-height: 1.2em;
+}
 
 /* FAQ */
 .faq-section { padding: 20px 16px 0; color: #8f8f8f; font-size: 14px; }
@@ -425,24 +433,26 @@ form textarea { min-height: 80px; resize: vertical; }
 .toast.hidden { visibility: hidden; }
 .toast:not(.hidden) { visibility: visible; opacity: 1; }
 
-/* Скримеры — уменьшенные, по центру */
+/* Скримеры — уменьшенные, по центру, не перекрывают модалки */
 .screamer {
-  position: fixed; inset: 0; z-index: 9999;
-  background: rgba(0, 0, 0, .92);
+  position: fixed; inset: 0; z-index: 150; /* ниже модалок (200) */
+  background: rgba(0, 0, 0, .75);
   display: flex; align-items: center; justify-content: center;
   opacity: 0; pointer-events: none;
+  transition: opacity .15s;
 }
 .screamer.hidden { display: flex; }
 .screamer img {
-  max-width: 55vw;
-  max-height: 55vh;
+  max-width: 50vw;
+  max-height: 50vh;
   width: auto;
   height: auto;
   object-fit: contain;
   border-radius: 6px;
 }
 .screamer.show {
-  opacity: 1; pointer-events: auto;
+  opacity: 1;
+  pointer-events: none;
   animation: scream .6s steps(2) infinite, shake .5s ease-in-out infinite;
 }
 @keyframes scream {
@@ -491,8 +501,10 @@ footer a { color: #fff; text-decoration: underline; }
   #cartBtn { padding: 6px 10px; font-size: 12px; }
   .burger { width: 36px; height: 36px; }
   .burger span { width: 22px; }
-  .banner { padding: 60px 0; }
-  .banner h1 { font-size: 22px; letter-spacing: 2px; }
+
+  .banner { padding: 30px 0; }
+  .banner h1 { font-size: 20px; letter-spacing: 2px; }
+
   .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .product-name { font-size: 13px; }
   .product-price { font-size: 14px; }
@@ -511,6 +523,6 @@ footer a { color: #fff; text-decoration: underline; }
 
   .screamer img {
     max-width: 80vw;
-    max-height: 50vh;
+    max-height: 45vh;
   }
 }
