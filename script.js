@@ -24,10 +24,8 @@ document.addEventListener("DOMContentLoaded", () => {
   initBannerTyping();
   initRevealObserver();
   updateFavCount();
-  initEye();
   initLogoAutoGlitch();
   initLogoSpamScreamer();
-  initRandomGlitch();
 
   document.addEventListener("click", () => {
     const a1 = document.getElementById("screamAudio");
@@ -151,24 +149,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-/* Глаз следит за курсором */
-function initEye() {
-  const pupil = $("#eyePupil");
-  const eye = $("#eye");
-  if (!pupil || !eye) return;
-  document.addEventListener("mousemove", (e) => {
-    const rect = eye.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const dx = e.clientX - cx;
-    const dy = e.clientY - cy;
-    const angle = Math.atan2(dy, dx);
-    const dist = Math.min(8, Math.hypot(dx, dy) / 20);
-    pupil.setAttribute("cx", 32 + Math.cos(angle) * dist);
-    pupil.setAttribute("cy", 16 + Math.sin(angle) * dist * 0.5);
-  });
-}
-
 /* Автоглитч логотипа каждые 7 сек */
 function initLogoAutoGlitch() {
   const logo = $("#logoLink");
@@ -208,22 +188,6 @@ function initLogoSpamScreamer() {
       }, 2500);
     }
   });
-}
-
-/* Случайные глитч-помехи раз в 15–20 сек */
-function initRandomGlitch() {
-  const vhs = $("#vhsLines");
-  const run = () => {
-    document.body.classList.add("glitch-all");
-    if (vhs) vhs.classList.add("active");
-    setTimeout(() => {
-      document.body.classList.remove("glitch-all");
-      if (vhs) vhs.classList.remove("active");
-    }, 220);
-    const next = 15000 + Math.random() * 5000;
-    setTimeout(run, next);
-  };
-  setTimeout(run, 15000);
 }
 
 function initPageFlash() {
