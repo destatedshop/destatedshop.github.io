@@ -271,7 +271,7 @@ function openProductModal(id) {
         ${images.map((_, i) => `<button class="gallery-dot ${i === 0 ? "active" : ""}" data-idx="${i}" aria-label="Фото ${i + 1}"></button>`).join("")}
       </div>
     </div>
-  ` : `<img src="${(images[0] || 'images/products/placeholder.svg')}" alt="${p.name}" class="gallery-img" style="width:100%;max-height:42vh;object-fit:contain;border-radius:6px;margin-bottom:10px;cursor:zoom-in;">`;
+  ` : `<img src="${(images[0] || 'images/products/placeholder.svg')}" alt="${p.name}" class="gallery-img" style="width:100%;max-height:36vh;object-fit:contain;border-radius:6px;margin-bottom:10px;cursor:zoom-in;">`;
 
   const colorSwatches = p.colors.length ? `
     <div class="color-picker">
