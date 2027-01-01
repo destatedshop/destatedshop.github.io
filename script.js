@@ -313,7 +313,7 @@ function renderProducts() {
     <div class="product-card ${p.soldOut ? "soldout" : ""}" data-id="${p.id}">
       ${badge}
       <button class="card-fav ${favActive}" data-id="${p.id}" aria-label="В избранное">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 21s-7.5-4.6-9.8-9.2C.7 8.3 2.7 4.5 6.4 4.5c2 0 3.7 1.1 4.6 2.7.9-1.6 2.6-2.7 4.6-2.7 3.7 0 5.7 3.8 4.2 7.3C19.5 16.4 12 21 12 21z"/>
         </svg>
       </button>
