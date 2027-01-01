@@ -128,18 +128,19 @@
   </div>
 </section>
 
-<div id="productModal" class="modal hidden">
+<!-- Модалки: открываются классом .open -->
+<div id="productModal" class="modal">
   <div class="modal-content">
     <button class="modal-close" id="modalClose">✕</button>
     <div id="modalBody"></div>
   </div>
 </div>
 
-<div id="lightbox" class="lightbox hidden">
+<div id="lightbox" class="lightbox">
   <img id="lightboxImg" src="" alt="">
 </div>
 
-<div id="cartModal" class="modal hidden">
+<div id="cartModal" class="modal">
   <div class="modal-content cart-content">
     <button class="modal-close" id="cartClose">✕</button>
     <h2>Корзина</h2>
@@ -149,7 +150,7 @@
   </div>
 </div>
 
-<div id="checkoutModal" class="modal hidden">
+<div id="checkoutModal" class="modal">
   <div class="modal-content">
     <button class="modal-close" id="checkoutClose">✕</button>
     <h2>Оформление заказа</h2>
@@ -177,7 +178,7 @@
   </div>
 </div>
 
-<div id="successModal" class="modal hidden">
+<div id="successModal" class="modal">
   <div class="modal-content success-content">
     <h2 class="glitch" data-text="СПАСИБО ЗА ПОКУПКУ!">СПАСИБО ЗА ПОКУПКУ!</h2>
     <p id="successText"></p>
@@ -185,7 +186,7 @@
   </div>
 </div>
 
-<div id="ordersModal" class="modal hidden">
+<div id="ordersModal" class="modal">
   <div class="modal-content">
     <button class="modal-close" id="ordersClose">✕</button>
     <h2>Ваши заказы</h2>
@@ -194,14 +195,13 @@
   </div>
 </div>
 
-<div id="toast" class="toast hidden"></div>
+<div id="toast" class="toast"></div>
 
-<!-- Скример при прокрутке вниз (без hidden, управляется классом show) -->
+<!-- Скримеры: по умолчанию скрыты (display:none), показываются классом .show -->
 <div id="screamer" class="screamer">
   <img src="images/scare.jpg" alt="">
 </div>
 
-<!-- Скример при открытии пустой корзины -->
 <div id="screamerCart" class="screamer">
   <img src="images/scare-cart.jpg" alt="">
 </div>
