@@ -172,7 +172,7 @@ function showScreamer(elementOrSelector, duration = 650) {
   if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
   setTimeout(() => {
     sc.classList.remove("show");
-    setTimeout(() => sc.classList.add("hidden"), 200);
+    setTimeout(() => sc.classList.add("hidden"), 150);
   }, duration);
 }
 
@@ -394,7 +394,7 @@ let lastTotalShown = 0;
 
 function openCart() {
   if (!cart.length) {
-    showScreamer("#screamerCart", 600);
+    showScreamer("#screamerCart", 500);
   }
 
   const container = $("#cartItems");
