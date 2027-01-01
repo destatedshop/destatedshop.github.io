@@ -7,6 +7,7 @@ body {
   color: #f5f5f5;
   line-height: 1.5;
   overflow-x: hidden;
+  animation: tvJitter 9s infinite;
 }
 
 body::before {
@@ -34,6 +35,61 @@ a { color: #fff; text-decoration: none; }
 .vignette {
   position: fixed; inset: 0; pointer-events: none; z-index: 91;
   background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.35) 100%);
+}
+
+/* Эффект старого телевизора */
+.tv-effect {
+  position: fixed; inset: 0; pointer-events: none; z-index: 92;
+  background: linear-gradient(
+    to bottom,
+    rgba(255,255,255,0) 0%,
+    rgba(255,255,255,.035) 48%,
+    rgba(255,255,255,.07) 50%,
+    rgba(255,255,255,.035) 52%,
+    rgba(255,255,255,0) 100%
+  );
+  background-size: 100% 200%;
+  animation: tvScan 7s linear infinite, tvFlicker 0.15s infinite;
+  mix-blend-mode: screen;
+  opacity: .55;
+}
+.tv-effect::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0px, rgba(0,0,0,.18) 1px, transparent 1px, transparent 3px);
+  opacity: .5;
+}
+.tv-effect::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  height: 18%;
+  top: -20%;
+  background: linear-gradient(to bottom, transparent, rgba(255,255,255,.06), rgba(255,255,255,.1), rgba(255,255,255,.06), transparent);
+  animation: tvRoll 5.5s linear infinite;
+  filter: blur(2px);
+}
+@keyframes tvScan {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 -200%; }
+}
+@keyframes tvRoll {
+  0% { top: -20%; }
+  100% { top: 110%; }
+}
+@keyframes tvFlicker {
+  0% { opacity: .55; }
+  25% { opacity: .52; }
+  50% { opacity: .57; }
+  75% { opacity: .53; }
+  100% { opacity: .55; }
+}
+@keyframes tvJitter {
+  0%, 96%, 100% { transform: translate(0, 0); }
+  97% { transform: translate(1px, 0); }
+  98% { transform: translate(-1px, 1px); }
+  99% { transform: translate(0, -1px); }
 }
 
 /* Глитч-вспышка перехода */
@@ -171,28 +227,37 @@ nav a:hover, .desktop-nav a:hover { color: #fff; text-shadow: 0 0 8px #fff; }
 .banner .container { position: relative; z-index: 1; }
 .banner h1 { font-size: 36px; letter-spacing: 3px; text-shadow: 0 2px 12px rgba(0,0,0,.8); min-height: 1.2em; }
 
-/* Бегущая строка (глитч постоянный) */
+/* Бегущая строка */
 .marquee {
-  overflow: hidden; border-bottom: 1px solid #2a2a2a; background: #0a0a0a;
-  padding: 8px 0; white-space: nowrap;
+  overflow: hidden;
+  border-bottom: 1px solid #2a2a2a;
+  background: #0a0a0a;
+  padding: 8px 0;
+  white-space: nowrap;
 }
 .marquee-track {
   display: inline-block;
-  animation: marquee 22s linear infinite, marqueeGlitch 0.45s steps(2) infinite;
-  font-size: 13px; letter-spacing: 3px; color: #888;
+  animation: marquee 22s linear infinite;
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: #888;
 }
 .marquee-track span { margin: 0 18px; display: inline-block; }
 @keyframes marquee {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
+.marquee-track.glitching {
+  animation: marquee 22s linear infinite, marqueeGlitch .4s steps(2) 1;
+  color: #fff;
+}
 @keyframes marqueeGlitch {
-  0%   { color: #888; text-shadow: none; transform: translateX(0); }
-  20%  { color: #fff; text-shadow: 3px 0 rgba(255,255,255,.7), -3px 0 rgba(255,255,255,.7); transform: translateX(1px); }
-  40%  { color: #888; text-shadow: -2px 0 rgba(255,255,255,.6), 2px 0 rgba(255,255,255,.6); transform: translateX(-1px); }
-  60%  { color: #fff; text-shadow: 2px 0 rgba(255,255,255,.5), -2px 0 rgba(255,255,255,.5); transform: translateX(0); }
-  80%  { color: #888; text-shadow: none; transform: translateX(1px); }
-  100% { color: #888; text-shadow: none; transform: translateX(0); }
+  0%   { text-shadow: none; letter-spacing: 3px; }
+  20%  { text-shadow: 4px 0 rgba(255,255,255,.8), -4px 0 rgba(255,255,255,.8); letter-spacing: 5px; }
+  40%  { text-shadow: -3px 0 rgba(255,255,255,.7), 3px 0 rgba(255,255,255,.7); letter-spacing: 1px; }
+  60%  { text-shadow: 3px 0 rgba(255,255,255,.6), -3px 0 rgba(255,255,255,.6); letter-spacing: 4px; }
+  80%  { text-shadow: -2px 0 rgba(255,255,255,.5), 2px 0 rgba(255,255,255,.5); letter-spacing: 2px; }
+  100% { text-shadow: none; letter-spacing: 3px; }
 }
 
 /* FAQ */
