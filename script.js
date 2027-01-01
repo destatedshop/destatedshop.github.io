@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   initPageFlash();
   initBannerTyping();
+  initMarqueeGlitch();
   initRevealObserver();
 
   if ($("#productGrid")) {
@@ -120,7 +121,6 @@ function initPageFlash() {
   });
 }
 
-/* Заголовок: печатается, затем глитч каждые 5 сек + по клику */
 function initBannerTyping() {
   const title = $("#bannerTitle");
   if (!title) return;
@@ -143,6 +143,17 @@ function initBannerTyping() {
       setInterval(triggerGlitch, 5000);
     }
   }, 55);
+}
+
+function initMarqueeGlitch() {
+  const track = document.querySelector(".marquee-track");
+  if (!track) return;
+  const trigger = () => {
+    track.classList.add("glitching");
+    setTimeout(() => track.classList.remove("glitching"), 450);
+  };
+  trigger();
+  setInterval(trigger, 2600);
 }
 
 function initRevealObserver() {
