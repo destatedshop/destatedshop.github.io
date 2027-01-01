@@ -9,6 +9,7 @@ body {
   overflow-x: hidden;
 }
 
+/* Шумовой фон */
 body::before {
   content: "";
   position: fixed;
@@ -23,7 +24,7 @@ header, main, section, footer, .modal, .banner { position: relative; z-index: 1;
 a { color: #fff; text-decoration: none; }
 .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
 
-/* ===== ГЛИТЧ БЕЛЫЙ ===== */
+/* ===== БЕЛЫЙ ГЛИТЧ ===== */
 .glitch { position: relative; display: inline-block; font-weight: bold; letter-spacing: 2px; }
 .glitch::before, .glitch::after {
   content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%;
@@ -75,9 +76,9 @@ header {
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .logo img { height: 66px; transition: transform .12s; }
 .logo:active img { transform: scale(.88) rotate(-3deg); filter: drop-shadow(0 0 12px #fff); }
-nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-nav a { color: #ccc; font-size: 15px; transition: color .2s; }
-nav a:hover { color: #fff; text-shadow: 0 0 8px #fff; }
+nav, .desktop-nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+nav a, .desktop-nav a { color: #ccc; font-size: 15px; transition: color .2s; }
+nav a:hover, .desktop-nav a:hover { color: #fff; text-shadow: 0 0 8px #fff; }
 .nav-sep { color: #444; font-size: 14px; user-select: none; }
 #cartBtn {
   background: #fff; color: #0d0d0d; border: none; padding: 8px 16px; border-radius: 4px;
@@ -90,6 +91,43 @@ nav a:hover { color: #fff; text-shadow: 0 0 8px #fff; }
   40% { transform: scale(1.25); }
   100% { transform: scale(1); }
 }
+
+/* ===== БУРГЕР И МОБИЛЬНОЕ МЕНЮ ===== */
+.burger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 40px;
+  height: 40px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+.burger span {
+  display: block;
+  width: 26px;
+  height: 3px;
+  background: #fff;
+  border-radius: 2px;
+  transition: transform .25s, opacity .25s;
+}
+.mobile-menu {
+  display: none;
+  flex-direction: column;
+  background: #111;
+  border-top: 1px solid #2a2a2a;
+  padding: 8px 16px;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  color: #ddd;
+  padding: 12px 0;
+  border-bottom: 1px solid #222;
+  font-size: 16px;
+}
+.mobile-menu a:last-child { border-bottom: none; }
 
 /* ===== БАННЕР ===== */
 .banner {
@@ -290,7 +328,8 @@ footer a { color: #fff; text-decoration: underline; }
   .reviews-mini-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 600px) {
-  nav { display: none; }
+  .desktop-nav { display: none; }
+  .burger { display: flex; }
   .logo img { height: 50px; }
   .banner { padding: 60px 0; }
   .banner h1 { font-size: 22px; letter-spacing: 2px; }
