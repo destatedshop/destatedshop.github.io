@@ -218,32 +218,39 @@ main { padding: 30px 16px; }
 .color-option .swatch { width: 36px; height: 36px; margin: 0; }
 .selected-color { font-size: 14px; color: #bbb; }
 
-/* ===== ГОРИЗОНТАЛЬНАЯ ГАЛЕРЕЯ ФОТО ===== */
-.product-gallery { position: relative; margin-bottom: 12px; }
-.gallery-scroller {
-  display: flex;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  border-radius: 6px;
-  gap: 8px;
-  scrollbar-width: thin;
-  scrollbar-color: #444 #111;
-}
-.gallery-scroller::-webkit-scrollbar { height: 6px; }
-.gallery-scroller::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
-.gallery-scroller::-webkit-scrollbar-track { background: #111; }
-.gallery-scroller .modal-main-img {
-  flex: 0 0 100%;
+/* ===== ГАЛЕРЕЯ: ОДНО ФОТО + КРУЖОЧКИ ===== */
+.product-gallery { margin-bottom: 12px; }
+.gallery-main {
   width: 100%;
   max-height: 60vh;
   object-fit: contain;
   background: #111;
   border-radius: 6px;
-  scroll-snap-align: center;
   display: block;
-  user-select: none;
+  cursor: zoom-in;
+}
+.gallery-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.gallery-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #444;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: transform .2s, background .2s;
+}
+.gallery-dot:hover { background: #777; }
+.gallery-dot.active {
+  background: #fff;
+  transform: scale(1.6);
+  box-shadow: 0 0 10px rgba(255,255,255,.6);
 }
 
 /* ===== МОДАЛКИ ПОВЕРХ ЭКРАНА ===== */
