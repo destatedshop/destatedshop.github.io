@@ -38,6 +38,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }, { once: true });
 
+  const catalogBtn = $("#bannerCatalogBtn");
+  if (catalogBtn) {
+    catalogBtn.addEventListener("click", () => {
+      const catalog = document.getElementById("catalog");
+      if (catalog) catalog.scrollIntoView({ behavior: "smooth" });
+    });
+  }
+
   if ($("#productGrid")) {
     renderFilters();
     renderProducts();
@@ -150,7 +158,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-/* Глитч для логотипа баннера: каждые 5 сек + по клику */
 function initBannerLogoGlitch() {
   const logo = $("#bannerLogo");
   if (!logo) return;
@@ -162,7 +169,6 @@ function initBannerLogoGlitch() {
   setInterval(trigger, 5000);
 }
 
-/* Вертикальный белый глитч каждые 20 сек */
 function initVGlitch() {
   const v = document.getElementById("vglitch");
   if (!v) return;
@@ -174,7 +180,6 @@ function initVGlitch() {
   setTimeout(run, 20000);
 }
 
-/* Автоглитч логотипа в шапке каждые 7 сек */
 function initLogoAutoGlitch() {
   const logo = $("#logoLink");
   if (!logo) return;
@@ -184,7 +189,6 @@ function initLogoAutoGlitch() {
   }, 7000);
 }
 
-/* 20 кликов по логотипу → видео-скример до конца */
 function initLogoSpamScreamer() {
   const logo = $("#logoLink");
   const vs = $("#videoScreamer");
