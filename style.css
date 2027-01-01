@@ -199,14 +199,14 @@ header { border-bottom: 1px solid #2a2a2a; padding: 12px 0; position: sticky; to
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  padding-top: 8%;
-  gap: 18px;
+  justify-content: center;
+  padding: 0 2%;
+  gap: 14px;
   text-align: center;
 }
 .banner-logo {
-  max-width: 90%;
-  max-height: 68%;
+  max-width: 100%;
+  max-height: 85%;
   width: auto;
   height: auto;
   display: block;
@@ -228,7 +228,6 @@ header { border-bottom: 1px solid #2a2a2a; padding: 12px 0; position: sticky; to
   100% { filter: none; transform: translate(0, 0) scale(1); }
 }
 
-/* Кнопка «Перейти в каталог» */
 .banner-catalog-btn {
   display: inline-flex;
   align-items: center;
@@ -480,14 +479,6 @@ form textarea { min-height: 80px; resize: vertical; }
 @keyframes scream { 0% { transform: scale(1); filter: contrast(1.1) brightness(1); } 50% { transform: scale(1.03); filter: contrast(1.35) brightness(1.1); } 100% { transform: scale(1); filter: contrast(1.1) brightness(1); } }
 @keyframes shake { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-4px, 2px); } 50% { transform: translate(4px, -2px); } 75% { transform: translate(-3px, -1px); } }
 
-.video-screamer {
-  position: fixed; inset: 0; z-index: 3000;
-  display: none; align-items: center; justify-content: center;
-  background: #000; pointer-events: none;
-}
-.video-screamer.show { display: flex; }
-.video-screamer video { width: 100%; height: 100%; object-fit: cover; }
-
 footer { border-top: 1px solid #2a2a2a; padding: 24px 0; margin-top: 40px; text-align: center; color: #aaa; }
 footer a { color: #fff; text-decoration: underline; }
 footer a:hover { color: #fff; text-shadow: 0 0 8px #fff; }
@@ -516,9 +507,9 @@ footer a:hover { color: #fff; text-shadow: 0 0 8px #fff; }
   .burger { width: 36px; height: 36px; }
   .burger span { width: 22px; }
 
-  .banner { aspect-ratio: 4 / 3; min-height: 220px; max-height: 55vh; }
-  .banner-content { padding-top: 5%; gap: 12px; }
-  .banner-logo { max-width: 95%; max-height: 62%; }
+  .banner { aspect-ratio: 4 / 3; min-height: 240px; max-height: 60vh; }
+  .banner-content { padding: 0 2%; gap: 10px; }
+  .banner-logo { max-width: 100%; max-height: 82%; }
   .banner-catalog-btn { font-size: 12px; padding: 8px 16px; letter-spacing: 2px; }
 
   .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
